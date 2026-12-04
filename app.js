@@ -1,6 +1,6 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
 
-const APP_VERSION='0.9.1';
+const APP_VERSION='0.9.2';
 const $=s=>document.querySelector(s);
 let selectedIndex=0;
 let selectedView='today';
@@ -68,13 +68,13 @@ function flashCopy(btn){const old=btn.textContent;btn.textContent='✓ Skopiowan
 function operationalHtml(d){
   const p=routeProfiles[d.date]; if(!p) return '';
   const royalDay=['2026-12-13','2026-12-17','2026-12-18'].includes(d.date);
-  const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':gmaps(p.anchor,p.primary);
-  const returnHref=royalDay?'https://www.royalcaribbean.com/booked':gmaps(p.return,p.primary==='transit'?'transit':'driving');
+  const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor,p.primary));
+  const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return,p.primary==='transit'?'transit':'driving'));
   return `<section class="card"><div class="kicker">🧭 WYKONANIE</div><h2>Najkrótsza droga do działania</h2>
-    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">↩ Powrót / baza</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 LIVE</a></div>
+    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 LIVE</a></div>
     <div class="pillrow">${p.pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="routebox">${p.offline.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="small">${s}</div></div>`).join('')}</div>
-    <div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div></section>`;
+    ${p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</section>`;
 }
 function liveLinks(items){
   const links={
@@ -141,12 +141,12 @@ function renderTodayCompact(idx){
   const d=trip[idx]; if(!d) return; const p=routeProfiles[d.date]||{};
   const alertCount=(decisionAlerts[d.date]||[]).filter(a=>!isAlertChecked(a.id)).length;
   const royalDay=['2026-12-13','2026-12-17','2026-12-18'].includes(d.date);
-  const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':gmaps(p.anchor||d.title,p.primary||'walking');
-  const returnHref=royalDay?'https://www.royalcaribbean.com/booked':gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving'));
+  const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor||d.title,p.primary||'walking'));
+  const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving')));
   const foods=d.food.slice(0,2).map(f=>`${f[0]} • ${f[1]}`).join(' / ');
   $('#todayTitle').textContent=d.label+' — '+d.title; $('#previewDay').value=idx; $('#planbDay').value=idx;
   $('#todayBody').innerHTML=`<div class="today-card"><div class="kicker">TERAZ</div><strong>${d.now}</strong><div class="small">Następnie: ${d.next}</div></div>
-  <div class="today-card"><div class="kicker">NAWIGACJA</div><div class="today-actions"><a class="btn primary" href="${primaryHref}">🧭 Jedziemy / idziemy</a><a class="btn" href="${returnHref}">↩ Powrót / baza</a></div></div>
+  <div class="today-card"><div class="kicker">NAWIGACJA</div><div class="today-actions"><a class="btn primary" href="${primaryHref}">${p.privateAnchor?"🧭 Adres z prywatnego planu":"🧭 Jedziemy / idziemy"}</a><a class="btn" href="${returnHref}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a></div></div>
   <div class="today-card"><div class="kicker">JEDZENIE</div><strong>${foods||'Included / elastycznie'}</strong><div class="small">Pełne A/B są w karcie dnia.</div></div>
   <div class="today-card"><div class="kicker">LIVE</div><strong>${alertCount?'⚠️ '+alertCount+' check do wykonania':'✅ Brak otwartych checków'}</strong><div class="today-actions"><a class="btn green" data-app-view="live" href="${stateHref(idx,'live')}">🔴 LIVE Center</a><a class="btn" data-app-view="day" href="${stateHref(idx,'day')}">Pełny dzień</a></div></div>
   <div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">HARD / RETURN</div><strong>${d.hard}</strong></div></div>`;
@@ -163,7 +163,7 @@ function applyState(idx,view,{scroll=true}={}){
 }
 function planBReturnHref(d,p){
   if(['2026-12-13','2026-12-17','2026-12-18'].includes(d.date)) return 'https://www.royalcaribbean.com/booked';
-  return gmaps((p&&p.return)||(p&&p.anchor)||d.title,(p&&p.primary)==='transit'?'transit':'driving');
+  return p&&p.privateReturn?'https://www.google.com/maps':gmaps((p&&p.return)||(p&&p.anchor)||d.title,(p&&p.primary)==='transit'?'transit':'driving');
 }
 function buildReplan(d,p,e,t){
   const foodB=d.food&&d.food[1]?d.food[1][1]:(d.food&&d.food[0]?d.food[0][1]:'najprostsze dostępne jedzenie');
@@ -178,7 +178,7 @@ function buildReplan(d,p,e,t){
 function replan(){
   const idx=Number($('#planbDay').value),d=trip[idx]; if(!d) return; const p=routeProfiles[d.date]||{};
   const r=buildReplan(d,p,$('#energy').value,Number($('#timeleft').value));
-  $('#result').innerHTML=`<div class="result"><div class="kicker">PLAN B • ${d.label}</div><h3>${r.title}</h3><div class="planbline"><b>Decyzja teraz:</b> ${r.decision}</div><div class="planbline"><b>Reguła dnia:</b> ${r.dayRule}</div><div class="planbline"><b>Zostaje:</b> ${r.keep}</div><div class="planbline"><b>Odpuszczamy:</b> ${r.drop}</div><div class="planbline"><b>HARD / nie zgubić:</b> ${d.hard}</div><div class="planbactions"><a class="btn" href="${planBReturnHref(d,p)}">↩ Powrót / baza</a><a class="btn green" data-app-view="day" href="${stateHref(idx,'day')}">Pełny plan dnia</a></div></div>`;
+  $('#result').innerHTML=`<div class="result"><div class="kicker">PLAN B • ${d.label}</div><h3>${r.title}</h3><div class="planbline"><b>Decyzja teraz:</b> ${r.decision}</div><div class="planbline"><b>Reguła dnia:</b> ${r.dayRule}</div><div class="planbline"><b>Zostaje:</b> ${r.keep}</div><div class="planbline"><b>Odpuszczamy:</b> ${r.drop}</div><div class="planbline"><b>HARD / nie zgubić:</b> ${d.hard}</div><div class="planbactions"><a class="btn" href="${planBReturnHref(d,p)}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a><a class="btn green" data-app-view="day" href="${stateHref(idx,'day')}">Pełny plan dnia</a></div></div>`;
 }
 function updatePlanBContext(idx){
   const d=trip[idx]; $('#planbContext').innerHTML=d?`<b>${d.label} — ${d.title}</b><br><span class="small">${d.hard}</span>`:'Wybierz dzień.';
