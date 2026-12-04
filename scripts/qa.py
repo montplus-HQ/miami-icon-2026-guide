@@ -50,12 +50,12 @@ for token in ("TRYB DZISIAJ","LIVE CENTER","PLAN B","HARD / RETURN","PLAN SIĘ Z
 
 bad_route="Government Center → Green Line southbound → Earlington Heights"
 good_route="Government Center → Green Line northbound"
-if bad_route in data:
+if bad_route in data+index:
     errors.append("CRITICAL ROUTE ERROR: Dec20 Government Center → Earlington Heights cannot be southbound.")
-if good_route not in data or "kierunku Palmetto" not in data:
+if good_route not in data+index or "kierunku Palmetto" not in data+index:
     errors.append("Dec20 transit backup must state Green Line northbound toward Palmetto to Earlington Heights.")
 
-for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js\""):
+for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r1\""):
     if token not in index:
         errors.append(f"Modern UI hook missing: {token}")
 for token in ("updateViaCache:'none'","window.navigation","document.startViewTransition","navigator.wakeLock","renderDayDetail"):
@@ -67,14 +67,16 @@ secret_patterns={
     "GitHub token":r"gh[pousr]_[0-9A-Za-z]{20,}",
     "OpenAI-style key":r"\bsk-[0-9A-Za-z\-_]{20,}",
 }
-combined="\n".join([index,app,data,styles])
+combined="\n".join([index,app,data,styles,(ROOT/"execution.js").read_text(encoding="utf-8") if (ROOT/"execution.js").exists() else ""])
 for label,pat in secret_patterns.items():
     if re.search(pat,combined):
         errors.append(f"Possible secret found: {label}")
 
-for forbidden in ("Ireneusz","Anna","Oliwia","2610882","8YTGKX","8544","1148-540-550"):
-    if forbidden in combined:
-        errors.append(f"Known PII / booking identifier found in public app: {forbidden}")
+# Do not put actual personal data or booking IDs in this PUBLIC test script.
+# Generic pattern checks are not a complete privacy audit; compare locally to private sources before a release.
+for pattern in (r"(?i)\b(?:numer rezerwacji|booking reference|numer kabiny|numer apartamentu)\s*[:=]\s*[A-Z0-9-]{4,}",):
+    if re.search(pattern,combined):
+        errors.append("Potential private identifier in public runtime")
 
 class LinkParser(HTMLParser):
     def __init__(self):
@@ -95,8 +97,8 @@ for name in ("index.html","styles.css","app.js","trip-data.js","manifest.webmani
         errors.append(f"service-worker core does not mention: {name}")
 if "SKIP_WAITING" not in sw:
     errors.append("service-worker missing update activation handler")
-if "navigationPreload.enable" not in sw:
-    errors.append("service-worker missing navigation preload")
+if "navigationPreload.disable" not in sw:
+    errors.append("service-worker missing explicit navigation preload policy")
 
 print("Miami + Icon guide QA")
 print("=====================")

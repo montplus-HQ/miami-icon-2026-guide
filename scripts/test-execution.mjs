@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {trip,routeProfiles} from '../trip-data.js';
+import {timeBasis,wallClock,shipClock,parseShipAnchor,deadline,positionInfo,stateKey,makeStorage,inspectOffline} from '../execution.js';
+import {readFileSync} from 'node:fs';
+const d=n=>trip[n-9],date=(day,h,m=0)=>Date.UTC(2026,11,day,h,m);
+const now=date(16,19,35),anchor=parseShipAnchor('2026-12-16T14:35',now);let checks=0;
+function test(name,fn){fn();checks++;console.log('PASS',name);}
+test('Miami vs Warsaw across midnight',()=>{assert.equal(wallClock(date(10,2),'America/New_York').date,'2026-12-09');assert.equal(wallClock(date(10,2),'Europe/Warsaw').minute,180);});
+test('ship time must be confirmed',()=>{assert.equal(timeBasis(d(16),'after',now,null),null);assert.equal(timeBasis(d(12),'onboard',now,null),null);});
+test('ship clock advances, expires, rejects reversed system time',()=>{assert.equal(shipClock(anchor,now+60000).minute,876);assert.equal(shipClock(anchor,now+13*3600000),null);assert.equal(shipClock(anchor,now-1),null);});
+test('bad manual input rejected',()=>{for(const t of ['2026-02-31T12:00','2026-12-16T24:00','2026-12-16T14:90',''])assert.equal(parseShipAnchor(t,now),null);});
+test('mixed zone flight arrival not inferred',()=>assert.equal(timeBasis(d(9),'before',date(9,8),null),null));
+test('preview day does not count down',()=>assert.equal(deadline(d(16),'after',shipClock(anchor,date(17,19)),''),null));
+test('Cozumel target 16:00 with 85 min, earlier all-aboard override',()=>{const c=shipClock(anchor,now);assert.equal(deadline(d(16),'after',c,'').remaining,85);assert.equal(deadline(d(16),'after',c,'15:30').target,900);assert.equal(deadline(d(16),'after',c,'18:00').target,960);});
+test('shore clocks across days and phases',()=>{for(const [n,start,back] of [[14,510,900],[15,480,810],[16,570,960]]){const c={date:d(n).date,minute:300};assert.equal(deadline(d(n),'before',c,'').target,start);assert.equal(deadline(d(n),'during',c,'').target,back);assert.equal(deadline(d(n),'after',c,'').target,back);assert.equal(deadline(d(n),'onboard',c,''),null);assert.equal(deadline(d(n),'unknown',c,''),null);}});
+test('CocoCay and airport hard goals',()=>{assert.equal(deadline(d(18),'ashore',{date:d(18).date,minute:850},'15:30').target,900);assert.equal(deadline(d(20),'city',{date:d(20).date,minute:850},'').target,870);assert.equal(deadline(d(20),'airport',{date:d(20).date,minute:1000},'').target,1175);});
+test('embarkation phases',()=>{assert.equal(deadline(d(12),'city',{date:d(12).date,minute:500},'').target,570);assert.equal(deadline(d(12),'terminal',{date:d(12).date,minute:500},'').target,690);assert.equal(deadline(d(12),'onboard',{date:d(12).date,minute:500},'').target,1110);});
+test('GPS expiry and invalid fixes',()=>{const p={timestamp:now,coords:{latitude:25,longitude:-80,accuracy:20}};assert.equal(positionInfo(p,now).accuracy,20);assert.equal(positionInfo(p,now+300001),null);assert.equal(positionInfo({...p,coords:{...p.coords,latitude:999}},now),null);assert.equal(positionInfo(p,now-1),null);});
+test('local storage fallback and deletion',()=>{const s=makeStorage({getItem(){return 'old'},setItem(){throw Error()},removeItem(){throw Error()}});assert.equal(s.set('k','new'),false);assert.equal(s.get('k'),'new');s.remove('k');assert.equal(s.get('k'),null);assert.equal(s.persistent,false);});
+test('90 unique progress keys',()=>{const ks=trip.flatMap(d=>d.core.map(r=>stateKey(d,r)));assert.equal(ks.length,90);assert.equal(new Set(ks).size,90);});
+test('342 original Plan B scenarios',()=>{const src=readFileSync(new URL('../app.js',import.meta.url),'utf8');const f=new Function(src.slice(src.indexOf('function gmaps('),src.indexOf('function stateHref('))+src.slice(src.indexOf('function dayNum('),src.indexOf('function replan('))+'\nreturn {phaseOptions,buildReplan};')();let count=0;for(const x of trip){for(const [p] of f.phaseOptions(x))for(const e of ['low','mid','good'])for(const t of [30,60,120]){const r=f.buildReplan(x,routeProfiles[x.date],e,t,p);assert.ok(r.decision&&r.keep&&r.href.startsWith('https://'));if(x===d(20)&&p==='city')assert.match(r.href,/Miami%20International%20Airport/);if(x===d(16)&&p==='during')assert.match(r.decision,/Zostań z grupą/);count++;}}assert.equal(count,342);});
+const off=await inspectOffline(null,null,'https://example.test/');assert.equal(off.ready,false);console.log('PASS offline no controller fallback');console.log('Checks passed:',checks+1);

@@ -1,42 +1,23 @@
-# Miami + Icon 2026 Guide
+# Miami + Icon 2026 — PWA v0.9.4 build 1 (wydanie testowe)
 
-Mobilny przewodnik PWA dla podróży **9–20 grudnia 2026**: Miami + **Icon of the Seas**.
+**Wydanie testowe na głównej gałęzi za zgodą właściciela; test fizycznego telefonu pozostaje otwarty.** Baza: wydanie v0.9.3 build 2, commit `33f44da2d9b99903c83a8411c9a41ae60ca2762f`, GitHub Pages run `47306957388`, artifact `15826288083`.
 
-**Current:** v0.9.1 — approved hotel baselines + expanded Miami guide, 2026-11-06.
+## Zakres
 
-## Co zmienia v0.9.0
+- SMART TIME: lokalna strefa Miami niezależnie od strefy telefonu; na statku ręcznie potwierdzona aktualna data i godzina Royal (ważność do 12 h w sesji). Dni z mieszanymi strefami (9.12) korzystają z planu, bez sztucznego odliczania. W podglądzie innego dnia nie ma odliczania.
+- Ręczny etap podróży; cele czasowe nie są terminami oficjalnymi. All-aboard wpisany ręcznie może wyłącznie przyspieszyć cel powrotu (co najmniej 30 min wcześniej). Nie zastępuje komunikatów Royal.
+- GPS tylko na żądanie: współrzędne, dokładność i wiek odczytu. Po 5 min nie używamy odczytu. Brak automatycznego śledzenia, historii i wysyłania. Mapy dostają współrzędne wyłącznie po świadomym kliknięciu. Brak routingu/ETA i automatycznego rozpoznawania fazy.
+- TRIP STATE: 90 odwracalnych znaczników wykonania, klucze według daty i treści punktu; lokalny zapis. Brak zapisu => tryb sesyjny. Nie ma automatycznego potwierdzenia czynności z czasu lub GPS.
+- NEXT ACTION: najpierw bliski/miniony cel czasowy; w pozostałych sytuacjach pierwsza nieoznaczona pozycja (nie dowód aktualnego etapu). Plan B przy bliskim terminie ogranicza czas na atrakcje i nadal respektuje rzeczywisty etap.
+- Opcjonalny adres prywatny zapisuje się lokalnie po wpisaniu przez użytkownika, bez preinstalowanych prywatnych danych; nie jest to sejf szyfrowany. Google Maps otwiera się tylko po kliknięciu.
+- OFFLINE: 11 zasobów wydania, SHA-256 przed instalacją lub naprawą, cache-first w obrębie wersji, kontrola aktywnego workera i kompletu zasobów, ręczna naprawa online. Linki zewnętrzne i dane LIVE nie są cache'owane przez ten moduł.
 
-- 📍 **Stateful navigation:** wybrany dzień i widok są zapisane w URL; Back/Forward i odświeżenie zachowują kontekst. Navigation API działa jako progressive enhancement z fallbackiem do History API.
-- ⚠️ **Plan B jako native bottom sheet:** otwiera się nad bieżącym widokiem, zachowuje kontekst dnia i oddziela „Decyzję teraz” od „Reguły dnia”.
-- ⚡ **Render-on-demand:** aplikacja renderuje jeden pełny dzień zamiast wszystkich 12 naraz; dodatkowo używa `content-visibility`.
-- ☀️ **Wake Lock:** opcjonalny przycisk w Trybie Dzisiaj może utrzymywać ekran aktywny podczas wykonywania planu.
-- 🎞️ **View Transitions:** subtelne przejścia na wspieranych przeglądarkach, z poszanowaniem `prefers-reduced-motion`.
-- 🔄 **PWA update hardening:** service worker używa `updateViaCache: "none"`, navigation preload i mocniejszego fallbacku offline.
-- 🧩 **Rozdzielona architektura bez frameworka:** `trip-data.js`, `app.js`, `styles.css`, cienki `index.html`.
-- 📲 **PWA shortcuts:** Dziś / LIVE / Plan B jako opcjonalne skróty launchera.
+## Zgodność i status
 
-## Architektura
+`trip-data.js` pozostaje identyczny bajtowo z v0.9.3 build 2 (Git blob `ec4f73c371f6a3f03c0ac387348d9c4ab2c4a939`). Nie zmieniono harmonogramu ani istniejących reguł `buildReplan`. Jedynym źródłem treści planu pozostaje dotychczasowy dokument kanoniczny. Word i HTML nie wymagają zmiany harmonogramu, lecz dokumentacja wszystkich wersji musi zostać sprawdzona przy publikacji. Usunięto z kandydata dosłowne prywatne identyfikatory z dawnego skryptu QA; historia repozytorium nie została przepisana.
 
-- `index.html` — szkielet UI.
-- `styles.css` — wygląd i responsive/mobile ergonomics.
-- `trip-data.js` — publiczne dane operacyjne planu.
-- `app.js` — nawigacja, renderowanie, Plan B, Wake Lock, aktualizacje PWA.
-- `service-worker.js` — offline/cache/update.
-- `scripts/qa.py` — regresja struktury, tras, PWA i prywatności.
+## Testy i uruchomienie
 
-## Dane operacyjne
+W katalogu aplikacji: `python scripts/qa.py`, `node scripts/test-execution.mjs`, `node scripts/test-sw.mjs`, `node scripts/test-ui-sim.mjs` (Node 22+). Testy logiki i symulacje nie są testami fizycznego telefonu. `scripts/test-browser.py` zawiera test w Chromium (Playwright). Lokalny adres HTTP został zablokowany administracyjnie w środowisku testowym; test prawdziwego SW/Chromium i telefonu nieukończony. Nie obchodzić zabezpieczeń. Do testu PWA potrzebne jest uprawnione środowisko HTTPS lub lokalny localhost obsługujący service workery. Samo otwarcie pliku HTML z ZIP nie instaluje PWA.
 
-- 🎭 Potwierdzone show i Royal SHOREX są odzwierciedlone w `trip-data.js`.
-- 🏨 Hotele pozostają odwoływalnym baseline; zmiana tylko przy wyraźnie lepszym bilansie ceny, lokalizacji, śniadania i transportu.
-- 🚇 Miami: publiczny transport i chodzenie jako baza; Uber Car Seat / transfer z fotelikiem jako fallback.
-
-## Prywatność
-
-Repo jest publiczne. Nie przechowuje nazwisk, numerów rezerwacji, numeru kabiny, danych paszportowych ani innych danych wrażliwych.
-
-## Hotels & Miami guide
-
-- 🏨 Courtyard Miami Downtown/Brickell Area — approved refundable baseline for 9–12 XII.
-- 🏨 YOTELPAD Miami — approved refundable baseline for 19–20 XII.
-- 📖 Miami days now include a descriptive guide: local context, confirmed/current event watchlist, family tactics, shopping strategy and official-source links.
-- 🍽 Hotel breakfasts are part of the default day flow; local restaurant A/B choices remain separate from hotel breakfast.
+Bramka przed promocją: test online/instalacja, tryb samolotowy/reload, przejście z v0.9.3, zapis/odczyt postępu, zgoda/odmowa GPS i ręczny czas statku na Androidzie. Przy problemach użyć prywatnego HTML; powrót do v0.9.3 wymaga kontrolowanego przywrócenia. Nie uznawać wydania za stabilne bez testu telefonu. Żadnych rezerwacji, płatności, kont użytkowników ani płatnych API.

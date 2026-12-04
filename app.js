@@ -1,7 +1,10 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
 
-const APP_VERSION='0.9.3';
-const APP_BUILD=2;
+import { setupExecution, makeStorage } from './execution.js?v=094-r1';
+const APP_VERSION='0.9.4';
+const APP_BUILD=1;
+let execution=null;
+const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
 let selectedIndex=0;
 let selectedView='today';
@@ -92,9 +95,9 @@ function liveLinks(items){
   };
   return items.map(x=>links[x]||['🔗 '+x,'https://www.google.com/search?q='+encodeURIComponent(x)]).map(x=>`<a class="btn green" href="${x[1]}">${x[0]}</a>`).join('');
 }
-function isAlertChecked(id){return localStorage.getItem('travelAlert:'+id)==='1';}
+function isAlertChecked(id){return alertStorage.get('travelAlert:'+id)==='1';}
 function toggleAlert(id){
-  const key='travelAlert:'+id; if(isAlertChecked(id)) localStorage.removeItem(key); else localStorage.setItem(key,'1');
+  const key='travelAlert:'+id; if(isAlertChecked(id)) alertStorage.remove(key); else alertStorage.set(key,'1');
   renderTodayCompact(selectedIndex); renderDayDetail(selectedIndex);
 }
 function alertHtml(d){
@@ -128,7 +131,7 @@ function renderDayDetail(idx){
   <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${guideHtml(d)}
   ${operationalHtml(d)}
-  <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
+  <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
   <section class="card live"><div class="kicker">🔴 LIVE</div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
   ${alertHtml(d)}
@@ -158,7 +161,7 @@ function scrollForView(view){
   if(target) target.scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth',block:'start'});
 }
 function applyState(idx,view,{scroll=true}={}){
-  selectedIndex=idx; selectedView=view; renderTodayCompact(idx); renderDayGrid(); renderDayDetail(idx); syncNav();
+  selectedIndex=idx; selectedView=view; execution?.setDay(); renderTodayCompact(idx); renderDayGrid(); renderDayDetail(idx); syncNav();
   if(view==='planb') openPlanBSheet(idx,false); else closePlanBSheet(false);
   if(scroll&&view!=='planb') requestAnimationFrame(()=>scrollForView(view));
 }
@@ -208,8 +211,8 @@ function buildReplan(d,p,e,t,phase="unknown"){
  return M(short?"Pomiń Vizcaya":"Little Havana + warunkowa Vizcaya",short?"Wybierz najbliższy bezpieczny klaster i wróć do Wynwood; nie rozpoczynaj Vizcaya.":"Vizcaya tylko jeśli dojazd do 13:45, energia i LIVE pozwalają. Inaczej Wynwood.","Powrót 15:15–17:00, pakowanie 17:00–18:00 i przygotowanie transferu 12.12.",drop);
 }
 function replan(){
- const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},r=buildReplan(d,p,$('#energy').value,Number($('#timeleft').value),$('#planbPhase').value);
- $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline"><b>Decyzja teraz:</b> '+r.decision+'</div><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div><div class="planbline"><b>HARD / nie zgubić:</b> '+d.hard+'</div><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
+ const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},phase=$('#planbPhase').value,requestedTime=Number($('#timeleft').value),available=execution?execution.planBTime(d,phase,requestedTime):requestedTime,r=buildReplan(d,p,$('#energy').value,available,phase),notice=execution?.planBNotice(d,phase)||'';
+ $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline"><b>Decyzja teraz:</b> '+r.decision+(notice?'<p class="exec-warning">'+notice+'</p>':'')+'</div><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div><div class="planbline"><b>HARD / nie zgubić:</b> '+d.hard+'</div><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
 }
 let planBContextDate="";
 function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;}
@@ -276,6 +279,7 @@ function setupEvents(){
 }
 function init(){
   fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
+  execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;replan();}});
   const state=readUrlState(),normalized=stateHref(state.idx,state.view);
   if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);
   applyState(state.idx,state.view,{scroll:false});setupServiceWorker();checkGuideVersion();

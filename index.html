@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css">
-<title>Miami + Icon 2026 — Mobile Guide v0.9.3</title>
+<link rel="stylesheet" href="styles.css?v=094-r1">
+<title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
 <div id="netBadge" class="netbadge">● ONLINE</div>
@@ -28,7 +28,7 @@
     <div class="kicker">MIAMI + ICON OF THE SEAS • 9–20 XII 2026 • powrót do Gdańska 21 XII</div>
     <h1>Mobile Guide</h1>
     <div class="muted">OFFLINE plan + szybkie linki LIVE. Bez mikrostopów, bez przeładowania.</div>
-    <div class="status">● WORKING PLAN V0.9.3 • AUDYT 12 DNI / PLAN B</div>
+    <div class="status">● WORKING PLAN V0.9.4 • KANDYDAT TESTOWY / ASYSTENT WYKONAWCZY</div>
   </section>
 
   <section class="card">
@@ -59,6 +59,47 @@
     <div class="today-tools">
       <button class="btn" id="wakeBtn" type="button" hidden aria-pressed="false">☀️ Ekran aktywny: wył.</button>
     </div>
+    <section class="exec-panel" aria-labelledby="execHeading">
+      <div class="kicker">ASYSTENT WYKONAWCZY • 0.9.4</div>
+      <h2 id="execHeading">Czas, etap i następna czynność</h2>
+      <label for="execPhase">Rzeczywisty etap dnia (wybierz ręcznie)</label>
+      <select id="execPhase"></select>
+      <div class="exec-timing">
+        <p id="execClock" class="small"></p>
+        <strong id="execDeadline" class="exec-deadline"></strong>
+        <p id="execDeadlineNote" class="small"></p>
+      </div>
+      <div id="execShip" hidden>
+        <label for="shipInput">Aktualna data i godzina statku wg Royal</label>
+        <input id="shipInput" type="datetime-local" autocomplete="off">
+        <button id="shipConfirm" class="btn" type="button">Potwierdź czas statku</button>
+        <p class="small" id="shipFeedback">Nie pobieramy czasu statku z GPS. Potwierdź po zmianie czasu i odświeżeniu.</p>
+      </div>
+      <div id="execAllAboard" hidden>
+        <label for="allAboard">Aktualny all-aboard wg Royal (opcjonalnie, czas statku)</label>
+        <input id="allAboard" type="time" autocomplete="off">
+        <p class="small">Wpis nie jest potwierdzeniem Royal. Wyjazd i zbiórki mogą być wcześniej; w razie wątpliwości wracaj wcześniej.</p>
+      </div>
+      <div class="exec-next"><div class="kicker">POSTĘP</div><p id="execProgress"></p><p id="execNext"></p><p class="small" id="storageStatus"></p>
+        <div class="row"><a class="btn" data-app-view="day" href="#dayDetail">Oznacz punkty dnia</a><button type="button" class="btn yellow" id="execPlanB">Plan B z wybranym etapem</button></div>
+      </div>
+      <details><summary>GPS na żądanie</summary>
+        <p class="small" id="gpsStatus" aria-live="polite"></p>
+        <div class="row"><button id="gpsRead" type="button" class="btn primary">Odczytaj GPS</button><button id="gpsClear" type="button" class="btn">Usuń pozycję</button><button id="gpsMap" type="button" class="btn" disabled>Pokaż pozycję w Mapach (przekazuje GPS)</button></div>
+        <p class="small">Bez śledzenia w tle, bez historii pozycji i bez automatycznego wysyłania. GPS nie określa czasu dojazdu. Mapy to osobna usługa.</p>
+      </details>
+      <details><summary>Prywatny adres noclegu</summary>
+        <label for="privateAddress">Adres, bez kodów wejścia i numerów rezerwacji</label>
+        <input id="privateAddress" type="text" autocomplete="off" maxlength="300" placeholder="Wpisz sam adres">
+        <div class="row"><button type="button" class="btn" id="privateSave">Zapisz lokalnie</button><button type="button" class="btn" id="privateClear">Usuń</button><button type="button" class="btn" id="privateMap" disabled>Nawiguj (przekazuje adres Mapom)</button></div>
+        <p class="small" id="privateStatus"></p><p class="small">Zapis nie jest szyfrowanym sejfem. Dostęp ma ta przeglądarka i skrypty tej samej domeny. Nie wpisuj danych logowania.</p>
+      </details>
+      <details open><summary>Gotowość offline</summary>
+        <p id="offlineStatus" class="small" aria-live="polite">Nie sprawdzono.</p>
+        <div class="row"><button type="button" class="btn" id="offlineCheck">Sprawdź cache tej wersji</button><button type="button" class="btn" id="offlineRepair">Napraw brakujące zasoby online</button></div>
+        <p class="small">Po instalacji wyłącz internet i otwórz aplikację ponownie. Linki Royal, mapy i czasy dojazdu mogą wymagać internetu. Zapisane mapy i dokumenty trzymaj również poza aplikacją.</p>
+      </details>
+    </section>
     <div id="todayBody" class="today-compact" style="margin-top:12px"></div>
   </section>
 
@@ -141,6 +182,6 @@
   </div>
 </nav>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=094-r1"></script>
 </body>
 </html>
