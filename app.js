@@ -1,8 +1,8 @@
-import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
+import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r2';
+import { setupExecution, makeStorage } from './execution.js?v=094-r3';
 const APP_VERSION='0.9.4';
-const APP_BUILD=2;
+const APP_BUILD=3;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -123,6 +123,11 @@ function guideHtml(d){
     ${sources}
   </section>`;
 }
+function localEventsHtml(d){
+  const g=localEvents[d.date]; if(!g) return '';
+  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">Pewność: ${e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja, nie wydarzenie</span>':''}${e.kind==='curio'?'<span class="badge red">ciekawostka, poza planem</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
+  return `<section class="card"><div class="kicker">🎟 WYDARZENIA LOKALNE</div><h2>${g.items.length?'Propozycje na dziś ('+g.items.length+')':'Brak wydarzeń na ten dzień'}</h2><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></section>`;
+}
 function renderDayDetail(idx){
   const d=trip[idx],host=$('#dayDetail'); if(!d||!host) return;
   const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
@@ -130,6 +135,7 @@ function renderDayDetail(idx){
   host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
   <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${guideHtml(d)}
+  ${localEventsHtml(d)}
   ${operationalHtml(d)}
   <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
