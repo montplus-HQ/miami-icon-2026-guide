@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r8';
+import { setupExecution, makeStorage } from './execution.js?v=094-r9';
 const APP_VERSION='0.9.4';
-const APP_BUILD=8;
+const APP_BUILD=9;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -74,11 +74,11 @@ function operationalHtml(d){
   const royalDay=Number(d.date.slice(-2))>=13&&Number(d.date.slice(-2))<=18;
   const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor,p.primary));
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return,p.primary==='transit'?'transit':'driving'));
-  return `<section class="card"><div class="kicker">🧭 WYKONANIE</div><h2>Najkrótsza droga do działania</h2>
+  return `<details class="card"><summary>🧭 Trasa krok po kroku</summary>
     <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 Na żywo</a></div>
     <div class="pillrow">${p.pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="routebox">${p.offline.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="small">${s}</div></div>`).join('')}</div>
-    ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</section>`;
+    ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</details>`;
 }
 function liveLinks(items){
   const links={
@@ -116,32 +116,32 @@ function guideHtml(d){
   const list=(title,items)=>items&&items.length?`<div class="guide-block"><h3>${title}</h3><ul class="core">${items.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:'';
   const sources=g.sources&&g.sources.length?`<div class="row">${g.sources.map(s=>`<a class="btn" href="${s[1]}">↗ ${s[0]}</a>`).join('')}</div>`:'';
   return `${hotel?`<section class="card"><div class="kicker">🏨 HOTEL BAZOWY • ${hotel.status}</div><h2>${hotel.name}</h2><div class="small"><b>${hotel.stay}</b> • ${hotel.address}<br><b>Śniadanie:</b> ${hotel.breakfast}<br><b>Transport:</b> ${hotel.transit}<br>${hotel.strategy}</div></section>`:''}
-  <section class="card"><div class="kicker">📖 PRZEWODNIK DNIA</div><h2>Co warto wiedzieć</h2><p class="small">${g.intro}</p>
+  <details class="card"><summary>📖 Przewodnik dnia: co warto wiedzieć</summary><p class="small">${g.intro}</p>
     ${list('💡 Ciekawostki',g.trivia)}
     ${list('🎟 Aktualne wydarzenia / watchlist',g.events)}
     ${list('🧠 Podpowiedzi',g.tips)}
     ${list('🛍 Strategia zakupowa',g.shopping)}
     ${sources}
-  </section>`;
+  </details>`;
 }
 function localEventsHtml(d){
   const g=localEvents[d.date]; if(!g) return '';
   const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">${e.conf==='Wysoka'?'✓ Potwierdzone':'Niepewne: '+e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja</span>':''}${e.kind==='curio'?'<span class="badge red">tylko ciekawostka</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
-  return `<section class="card"><div class="kicker">🎟 WYDARZENIA LOKALNE</div><h2>${g.items.length?'Propozycje na dziś ('+g.items.length+')':'Brak wydarzeń na ten dzień'}</h2><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></section>`;
+  return `<details class="card"><summary>🎟 Wydarzenia lokalne: ${g.items.length?'propozycje ('+g.items.length+')':'brak na ten dzień'}</summary><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></details>`;
 }
 function renderDayDetail(idx){
   const d=trip[idx],host=$('#dayDetail'); if(!d||!host) return;
   const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
   const maps=d.maps.map(m=>`<a class="btn primary" href="${mapsUrl(m[1],m[2])}">🗺 ${m[0]}</a>`).join('');
   host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
-  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (plan, nie dane na żywo)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
-  ${guideHtml(d)}
-  ${localEventsHtml(d)}
-  ${operationalHtml(d)}
   <section class="card"><div class="kicker">PLAN DNIA (stan na 04.12)</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
-  <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
-  <section class="card live"><div class="kicker">🔴 NA ŻYWO</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
+  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (plan, nie dane na żywo)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${alertHtml(d)}
+  <section class="card live"><div class="kicker">🔴 NA ŻYWO</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
+  <details class="card"><summary>🍽 Jedzenie A / B</summary>${foods}</details>
+  ${operationalHtml(d)}
+  ${localEventsHtml(d)}
+  ${guideHtml(d)}
   <section class="card hard"><div class="kicker">PLAN B</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
 }
 function fillSelectors(){
@@ -281,7 +281,7 @@ let netOk=navigator.onLine,lastNetOk=navigator.onLine?Date.now():0,netTimer=0;
 function fmtTime(t){return t?new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'brak';}
 function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;b.textContent=netOk?'● ONLINE':'● OFFLINE';b.classList.toggle('offline',!netOk);b.title=netOk?'':'Ostatnia potwierdzona łączność: '+fmtTime(lastNetOk);
   document.documentElement.classList.toggle('net-down',!netOk);
-  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki „Na żywo” nie otworzą się — użyj zapisanego planu.'));}
+  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki „Na żywo” mogą się nie otworzyć — użyj zapisanego planu.'));}
 // navigator.onLine is true on ship Wi-Fi without internet, so confirm with a real request.
 async function probeNetwork(){
   let ok=false;

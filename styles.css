@@ -159,3 +159,10 @@ html,body{overscroll-behavior-y:contain}
 .planbdecision b{display:block;font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:360px){.seg{grid-template-columns:1fr}}
 #result .fold{margin-top:10px}
+
+/* UI-6/7: akordeony karty dnia, linki Na żywo bez internetu */
+details.card{padding:2px 16px 12px}
+details.card>summary{font-size:17px}
+details.card[open]>summary{margin-bottom:6px}
+html.net-down :is(#live-center,.card.live) a.btn:not([href*="royalcaribbean.com"]){opacity:.5;background:#2a3445;border-color:#3c4a60}
+.hero h1{font-size:22px}
