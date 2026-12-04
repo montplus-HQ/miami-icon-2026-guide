@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Kandydat: czas statku, odliczanie, GPS na żądanie, lokalny postęp i kontrola cache; harmonogram bez zmian",
+  "note": "Build 3: wydarzenia lokalne na każdy dzień (dane statyczne, linki online)",
   "min_schema": 2,
-  "build": 1
+  "build": 3
 }

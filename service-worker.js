@@ -1,17 +1,17 @@
 // Versioned shell: install or repair only byte-verified assets from this release.
-const CACHE='miami-icon-v0.9.4-r1';
+const CACHE='miami-icon-v0.9.4-r3';
 const HASHES={
-  "./": "99de3e199f3b4eae4f199b79c5144a3054148acf0d02eb5861febd5860178271",
-  "./index.html": "99de3e199f3b4eae4f199b79c5144a3054148acf0d02eb5861febd5860178271",
-  "./styles.css?v=094-r1": "6bf78e0f11d4fd9b32d38da8c4b2fdd9c61dfd71be587ab98d86ea42dae79c40",
-  "./app.js?v=094-r1": "74437be53e0dca16d3719a0b11261705c5e01e9da4e734aa1ce6c1147cbc2420",
-  "./trip-data.js": "4e823886ac01f66c60777131271c1dc846a5c413abc811eb51ec44c998e360dc",
-  "./execution.js?v=094-r1": "19ff9702af9efcc94de8ce10a15a39a320733c675a673b936b172eafa7f7a842",
+  "./": "08a263aed54f8965d92e2574e06e6caa3afd010304b13b3d9040f6c1ade270fb",
+  "./index.html": "08a263aed54f8965d92e2574e06e6caa3afd010304b13b3d9040f6c1ade270fb",
+  "./styles.css?v=094-r3": "8de475927d9a24d05d05d49e8c3615540423a7d86087441d166900ea18f7bb6b",
+  "./app.js?v=094-r3": "e6a454078902168da3b40e2ac1db7d5eb4e10fb8bf7dfb259f745b3aad170849",
+  "./trip-data.js": "381cb5f5ceec0185a2ad5f928230a8bec7d9c2ddcdb6e9614fa3aa837f5a5b3c",
+  "./execution.js?v=094-r3": "0bea92d452e426a30cbebe781409b25562e3be2fb70f4e2ce20ccf2ce7b51886",
   "./manifest.webmanifest": "1109f246974eb2fc5032d395749929a69541dc0b69822bda3b7d9de7d89aac3e",
-  "./version.json": "01c7464e3cbb66692105c8a2136da45233824706c9e79f8d2ab0dbf02a445c2f",
+  "./version.json": "198f47f69de06ef5109c8bf34362ab2df5fce25902335ccda02bbea642b69b7c",
   "./icon-192.png": "0595b892146afc179f19813d8f51cf0fe376612b9fceb013e7f67bcbf22b86c2",
   "./icon-512.png": "4cd93edbe5a23a3eee352a202c0d5066e67738d4b3a0c2ee36c718a0461c8628",
-  "./offline.html": "0d82b4170c8b803f8f0c4aa7b0bf02bd669c2b6bf1217804e5704091b7481568"
+  "./offline.html": "4a9229d1c1a6f330422bb587d3d00a4039dc521b98193352e77e947ca9fdf650"
 };
 const CORE=Object.keys(HASHES),scope=self.registration.scope,urlFor=p=>new URL(p,scope).href;
 const byURL=new Map(CORE.map(p=>[urlFor(p),p]));
@@ -47,6 +47,7 @@ async function getCore(path){
 }
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);if(req.method!=='GET'||u.origin!==self.location.origin)return;
+ if(u.pathname===new URL('./version.json',scope).pathname&&u.searchParams.has('probe')){event.respondWith(fetch(req,{cache:'no-store'}));return;} // connectivity probe: never answer from cache
  if(u.pathname===new URL('./version.json',scope).pathname){event.respondWith((async()=>{try{const r=await fetch(req,{cache:'no-store'});if(r.ok)return r;}catch(e){}const cache=await caches.open(CACHE);return (await cache.match(urlFor('./version.json')))||new Response('{}',{status:503,headers:{'Content-Type':'application/json'}});})());return;}
  if(req.mode==='navigate'&&(u.pathname===new URL('./',scope).pathname||u.pathname===new URL('./index.html',scope).pathname)){
   event.respondWith((async()=>{return (await getCore('./index.html'))||(await getCore('./offline.html'))||new Response('Brak kopii offline. Otwórz aplikację online.',{status:503});})());return;

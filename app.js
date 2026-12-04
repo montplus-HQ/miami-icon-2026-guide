@@ -1,8 +1,8 @@
-import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
+import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r1';
+import { setupExecution, makeStorage } from './execution.js?v=094-r3';
 const APP_VERSION='0.9.4';
-const APP_BUILD=1;
+const APP_BUILD=3;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -123,6 +123,11 @@ function guideHtml(d){
     ${sources}
   </section>`;
 }
+function localEventsHtml(d){
+  const g=localEvents[d.date]; if(!g) return '';
+  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">Pewność: ${e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja, nie wydarzenie</span>':''}${e.kind==='curio'?'<span class="badge red">ciekawostka, poza planem</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
+  return `<section class="card"><div class="kicker">🎟 WYDARZENIA LOKALNE</div><h2>${g.items.length?'Propozycje na dziś ('+g.items.length+')':'Brak wydarzeń na ten dzień'}</h2><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></section>`;
+}
 function renderDayDetail(idx){
   const d=trip[idx],host=$('#dayDetail'); if(!d||!host) return;
   const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
@@ -130,10 +135,11 @@ function renderDayDetail(idx){
   host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
   <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${guideHtml(d)}
+  ${localEventsHtml(d)}
   ${operationalHtml(d)}
   <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
-  <section class="card live"><div class="kicker">🔴 LIVE</div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
+  <section class="card live"><div class="kicker">🔴 LIVE</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
   ${alertHtml(d)}
   <section class="card hard"><div class="kicker">PLAN B / TRIGGER</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
 }
@@ -176,18 +182,18 @@ function buildReplan(d,p,e,t,phase="unknown"){
  const drop="Atrakcje dodatkowe i zbędne przejazdy.";
  if(!phaseOptions(d).some(x=>x[0]===phase))phase="unknown";
  if(n===20){
-  if(phase==="airport")return result("Jesteście na MIA","Zostań w terminalu. Odprawa LOT, kontrola i gate; posiłek podporządkuj odprawie.","Lot 19:35 i dokumenty; nie wychodź na miasto.", "Program miejski.","https://www.lot.com/","LOT — odprawa / lot");
-  if(phase==="city")return result("Priorytet: terminal MIA","Jeśli bagaże są w hotelu, odbierz je niezwłocznie. Wyjazd cel 14:30 (wcześniej przy słabym LIVE lub małej energii), terminal 15:30–16:00. Jeśli czas zagrożony, odpuść wszystko i jedź na MIA; nie później niż 15:00 bez potwierdzonego krótkiego dojazdu.","Lot 19:35, dokumenty, bagaże i odpowiedni fotelik; 16:35 minimalny próg 3 h, nie cel.","Zakupy, dodatkowy lunch i spacer przy ryzyku.",gmaps("Miami International Airport, Miami, FL","transit"),"MIA — trasa (środek transportu wg LIVE)");
-  return result("Ustal etap lotu","Jeśli w mieście: bagaże i wyjazd na MIA cel 14:30, wcześniej przy ryzyku. Jeśli już na MIA: zostań w terminalu, odprawa i gate. Wybierz etap przed dalszą nawigacją.","Lot 19:35; terminal cel 15:30–16:00.","Zwiedzanie przy ryzyku dla lotu.","https://www.miami-airport.com/","MIA — informacje");
+  if(phase==="airport")return result("Jesteście na MIA","Zostań w terminalu. Odprawa LOT, kontrola i gate; posiłek podporządkuj odprawie.","Lot i dokumenty; nie wychodź na miasto.", "Program miejski.","https://www.lot.com/","LOT — odprawa / lot");
+  if(phase==="city")return result("Priorytet: terminal MIA","Jeśli bagaże są w hotelu, odbierz je niezwłocznie. Wyjazd cel 14:30 (wcześniej przy słabym LIVE lub małej energii), terminal 15:30–16:00. Jeśli czas zagrożony, odpuść wszystko i jedź na MIA; nie później niż 15:00 bez potwierdzonego krótkiego dojazdu.","Lot, dokumenty i bagaże; minimum 3 h przed odlotem, nie cel.","Zakupy, dodatkowy lunch i spacer przy ryzyku.",gmaps("Miami International Airport, Miami, FL","transit"),"MIA — trasa (środek transportu wg LIVE)");
+  return result("Ustal etap lotu","Jeśli w mieście: bagaże i wyjazd na MIA cel 14:30, wcześniej przy ryzyku. Jeśli już na MIA: zostań w terminalu, odprawa i gate. Wybierz etap przed dalszą nawigacją.","Lot wg dokumentów; terminal cel 15:30–16:00.","Zwiedzanie przy ryzyku dla lotu.","https://www.miami-airport.com/","MIA — informacje");
  }
  if(n===12){
-  if(phase==="city")return result("Priorytet: zaokrętowanie","Przygotuj bagaż i dokumenty, potwierdź terminal i slot w Royal, jedź transferem z fotelikiem. Cel wyjazdu 09:30, przy złym LIVE nawet 09:00. Przy ryzyku spóźnienia kontaktuj Royal.","Terminal cel 10:30–11:00; wcześniejszy slot 11:30–12:00 do kontroli, odpłynięcie 16:30.","Wszystkie atrakcje miejskie.",gmaps("PortMiami, Miami, FL","driving"),"PortMiami — potwierdź właściwy terminal");
+  if(phase==="city")return result("Priorytet: zaokrętowanie","Przygotuj bagaż i dokumenty, potwierdź terminal i slot w Royal, jedź transferem. Cel wyjazdu 09:30, przy złym LIVE nawet 09:00. Przy ryzyku spóźnienia kontaktuj Royal.","Terminal cel 10:30–11:00; wcześniejszy slot 11:30–12:00 do kontroli, odpłynięcie 16:30.","Wszystkie atrakcje miejskie.",gmaps("PortMiami, Miami, FL","driving"),"PortMiami — potwierdź właściwy terminal");
   if(phase==="terminal")return R("Zakończ odprawę","Zostań przy właściwym terminalu, postępuj wg obsługi Royal i aktualnego slotu. Po wejściu wykonaj muster.","Dokumenty, wejście na statek, DAY-1 BAG.","Zwiedzanie i powrót do hotelu.");
-  if(phase==="onboard")return R("Formalności na statku","Najpierw muster, jeśli niewykonany. Potem posiłek i odpoczynek; Headliner 19:15 jeśli rodzina gotowa.","Muster i bezpieczeństwo; rezerwacja Headliner 19:15–20:05.",drop);
-  return R("Ustal etap zaokrętowania","Jeśli w mieście: jedź do potwierdzonego terminalu z fotelikiem. W terminalu: odprawa. Na statku: muster. Nie zgadujemy, że już jesteście onboard.","Wyjazd cel 09:30; slot 11:30–12:00 do kontroli; odpłynięcie 16:30.","Zwiedzanie przed wejściem.");
+  if(phase==="onboard")return R("Formalności na statku","Najpierw muster, jeśli niewykonany. Potem posiłek i odpoczynek; wieczorny show jeśli rodzina gotowa.","Muster i bezpieczeństwo; Headliner wg Royal App.",drop);
+  return R("Ustal etap zaokrętowania","Jeśli w mieście: jedź do potwierdzonego terminalu. W terminalu: odprawa. Na statku: muster. Nie zgadujemy, że już jesteście onboard.","Wyjazd cel 09:30; slot 11:30–12:00 do kontroli; odpłynięcie 16:30.","Zwiedzanie przed wejściem.");
  }
  if(n>=14&&n<=16){const [start,back]=({14:["08:30","15:00"],15:["08:00","13:30"],16:["09:30","16:00"]})[n];
-  if(phase==="before")return R("Priorytet: zbiórka Royal","Sprawdź bilet i meeting point Royal TERAZ, według czasu statku. Zbiórka może być wcześniej niż "+start+". Jeśli dziecko nie może uczestniczyć, kontaktuj SHOREX; nie zakładaj zwrotu.","Wycieczka "+start+", dokumenty i instrukcje Royal. Nie opóźniaj zbiórki dla posiłku.","Niezależna wycieczka i transport.");
+  if(phase==="before")return R("Priorytet: zbiórka Royal","Sprawdź bilet i meeting point Royal TERAZ, według czasu statku. Zbiórka może być wcześniej niż "+start+". Jeśli ktoś nie może uczestniczyć, kontaktuj SHOREX; nie zakładaj zwrotu.","Wycieczka "+start+", dokumenty i instrukcje Royal. Nie opóźniaj zbiórki dla posiłku.","Niezależna wycieczka i transport.");
   if(phase==="during")return R("Jesteście z organizatorem Royal","Zostań z grupą. Potrzebę odpoczynku, skrócenia programu lub opóźnienie zgłoś przewodnikowi; nie oddalaj się samodzielnie.","Instrukcje Royal, bezpieczny powrót i aktualny all-aboard.","Samodzielny powrót i dodatkowe postoje poza grupą.");
   if(phase==="after")return R("Priorytet: wejście na statek",short?"Wróć teraz na statek, bez nowych atrakcji.":"Pozostań tylko przy terminalu, jeśli LIVE potwierdza zapas. Przy najmniejszym ryzyku wróć teraz na statek.","Cel onboard "+back+" lub wcześniej: co najmniej 30 min przed aktualnym all-aboard. Jeśli cel zagrożony, idź do potwierdzonego terminalu i kontaktuj Royal.","Dalszy przejazd i oddalanie się od portu; lunch na statku jako fallback.");
   if(phase==="onboard")return R("Już na statku","Zostań na pokładzie; posiłek i odpoczynek. Nie wychodź ponownie tylko po dodatkowy spacer.","Aktualny all-aboard i odpłynięcie.","Dodatkowe zwiedzanie portu.");
@@ -195,18 +201,18 @@ function buildReplan(d,p,e,t,phase="unknown"){
  }
  if(n===18){
   if(phase==="ashore")return R("CocoCay: priorytet powrotu",short?"Rozpocznij powrót na statek teraz.":"Pozostań blisko pomostu tylko przy potwierdzonym zapasie. Zacznij powrót na statek najpóźniej 14:45, wcześniej przy ryzyku.","Onboard cel 15:15 lub wcześniej: co najmniej 30 min przed aktualnym all-aboard; pakowanie, posiłek, Wizard 19:00.",drop);
-  if(phase==="onboard")return R("Po powrocie: pakowanie","Prysznic, pakowanie i termin wystawienia walizek z Royal. Posiłek 17:00–18:05; Wizard 19:00 jeśli rodzina gotowa.","Dokumenty, ubrania na rano, bagaż i zejście 19.12.","Ponowne zejście i dodatkowe atrakcje.");
+  if(phase==="onboard")return R("Po powrocie: pakowanie","Prysznic, pakowanie i termin wystawienia walizek z Royal. Posiłek 17:00–18:05; Wizard wg Royal App, jeśli rodzina gotowa.","Dokumenty, ubrania na rano, bagaż i zejście 19.12.","Ponowne zejście i dodatkowe atrakcje.");
   if(phase==="before")return R("Przed zejściem: oceń zapas",short?"Przy małej energii zostań na statku albo wybierz krótki pobyt blisko pomostu po sprawdzeniu czasu.":"Zejście tylko przy potwierdzonym zapasie do powrotu.","Onboard cel 15:15 lub wcześniej wg all-aboard; pakowanie i Wizard 19:00.",drop);
-  return R("Ustal etap CocoCay","Jeśli na wyspie: wróć na statek do 15:15 lub wcześniej wg all-aboard. Jeśli na statku po powrocie: pakowanie i posiłek; nie schodź ponownie.","Powrót, pakowanie, Wizard 19:00–20:40.",drop);
+  return R("Ustal etap CocoCay","Jeśli na wyspie: wróć na statek do 15:15 lub wcześniej wg all-aboard. Jeśli na statku po powrocie: pakowanie i posiłek; nie schodź ponownie.","Powrót, pakowanie, Wizard wg Royal App.",drop);
  }
  if(n===19){
-  if(phase==="onboard")return R("Priorytet: zejście i bagaż","Postępuj wg przydzielonego slotu Royal. Odbierz bagaże i jedź do hotelu; muzeum dopiero po ich zabezpieczeniu.","Dokumenty, wszystkie bagaże, YOTELPAD.","Frost przy opóźnieniu.");
-  if(phase==="stored")return result("Bagaże zabezpieczone",short?"Skróć Frost albo zrezygnuj; check-in od 15:00 i odpoczynek.":"Frost tylko jeśli nadal wystarcza czas; wróć na check-in od 15:00.","Bagaże i nocleg.",drop,gmaps(p.return,"transit"),"YOTELPAD — mapa");
-  if(phase==="unknown")return R("Ustal etap zejścia","Jeśli jeszcze na statku, zejście wg Royal. Jeśli bagaże z Wami, najpierw YOTELPAD i potwierdzony luggage hold. Bez potwierdzenia nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.",drop);
-  return result("Najpierw bagaże","Jedź do YOTELPAD i potwierdź luggage hold. Bez zabezpieczenia bagaży nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.","Muzeum przed zabezpieczeniem bagażu.",gmaps(p.return,"transit"),"YOTELPAD — mapa");
+  if(phase==="onboard")return R("Priorytet: zejście i bagaż","Postępuj wg przydzielonego slotu Royal. Odbierz bagaże i jedź do hotelu; muzeum dopiero po ich zabezpieczeniu.","Dokumenty, wszystkie bagaże, hotel.","Frost przy opóźnieniu.");
+  if(phase==="stored")return result("Bagaże zabezpieczone",short?"Skróć Frost albo zrezygnuj; check-in od 15:00 i odpoczynek.":"Frost tylko jeśli nadal wystarcza czas; wróć na check-in od 15:00.","Bagaże i nocleg.",drop,maps,"Mapy — dokładny adres z prywatnego planu");
+  if(phase==="unknown")return R("Ustal etap zejścia","Jeśli jeszcze na statku, zejście wg Royal. Jeśli bagaże z Wami, najpierw hotel i potwierdzony luggage hold. Bez potwierdzenia nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.",drop);
+  return result("Najpierw bagaże","Jedź do hotelu i potwierdź luggage hold. Bez zabezpieczenia bagaży nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.","Muzeum przed zabezpieczeniem bagażu.",maps,"Mapy — dokładny adres z prywatnego planu");
  }
- if(n===9){if(phase==="lodging")return M("Dotarliście","Posiłek w pobliżu lub na wynos, następnie odpoczynek.","Nocleg i regeneracja.",drop);if(phase==="airport")return M("Najpierw bagaż i nocleg","Po immigration i odbiorze bagażu sprawdź instrukcje wejścia; wybierz transfer z fotelikiem lub sprawdzony transit. Kolacja po dotarciu.","Adres prywatny, dokumenty, bagaż, bezpieczny transfer.",drop);return result("Podróż i odpoczynek","Przed lądowaniem: realizuj lot; po lądowaniu: immigration, bagaż i transfer; po wejściu: posiłek. Wybierz etap.","Lot i nocleg; opóźnienie przesuwa bloki po przylocie.","Atrakcje po locie.","https://www.miami-airport.com/","MIA — informacje");}
- if(n===13||n===17){const show=n===13?"STARBURST 19:00":"AQUA ACTION! 19:45";return R(short?"Skróć dzień na statku":"Plan elastyczny na statku",short?"Odpocznij; pomiń dodatkowe atrakcje i przygotuj wczesny posiłek.":"Kontynuuj tylko jeśli energia i dostępność pozwalają; kolacja i dojście przed show.","Rezerwacja "+show+"; przy złym samopoczuciu można opuścić show. Sprawdź przydział dining i instrukcje Royal.",drop);}
+ if(n===9){if(phase==="lodging")return M("Dotarliście","Posiłek w pobliżu lub na wynos, następnie odpoczynek.","Nocleg i regeneracja.",drop);if(phase==="airport")return M("Najpierw bagaż i nocleg","Po immigration i odbiorze bagażu sprawdź instrukcje wejścia; wybierz transfer prywatny lub sprawdzony transit. Kolacja po dotarciu.","Adres prywatny, dokumenty, bagaż, bezpieczny transfer.",drop);return result("Podróż i odpoczynek","Przed lądowaniem: realizuj lot; po lądowaniu: immigration, bagaż i transfer; po wejściu: posiłek. Wybierz etap.","Lot i nocleg; opóźnienie przesuwa bloki po przylocie.","Atrakcje po locie.","https://www.miami-airport.com/","MIA — informacje");}
+ if(n===13||n===17){const show=n===13?"STARBURST":"AQUA ACTION!";return R(short?"Skróć dzień na statku":"Plan elastyczny na statku",short?"Odpocznij; pomiń dodatkowe atrakcje i przygotuj wczesny posiłek.":"Kontynuuj tylko jeśli energia i dostępność pozwalają; kolacja i dojście przed show.","Rezerwacja "+show+"; przy złym samopoczuciu można opuścić show. Sprawdź przydział dining i instrukcje Royal.",drop);}
  if(n===10)return M(short?"Skróć South Beach / Wynwood":"Warunkowo South Beach",short?"Jeżeli jeszcze w Wynwood, zostań w dzielnicy. Jeśli już na plaży, sprawdź dojazd i wróć wcześniej.":"Sprawdź G20 w obu kierunkach; >75 min lub istotny objazd oznacza Wynwood zamiast South Beach.","Cel rozpoczęcia powrotu 15:00, przy ryzyku wcześniej; adres prywatny.",drop);
  return M(short?"Pomiń Vizcaya":"Little Havana + warunkowa Vizcaya",short?"Wybierz najbliższy bezpieczny klaster i wróć do Wynwood; nie rozpoczynaj Vizcaya.":"Vizcaya tylko jeśli dojazd do 13:45, energia i LIVE pozwalają. Inaczej Wynwood.","Powrót 15:15–17:00, pakowanie 17:00–18:00 i przygotowanie transferu 12.12.",drop);
 }
@@ -243,14 +249,25 @@ function updateWakeButton(){
 function setupWakeLock(){
   const b=$('#wakeBtn');if('wakeLock' in navigator){b.hidden=false;b.addEventListener('click',toggleWakeLock);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeLockWanted&&!wakeLock) requestWakeLock();});}
 }
-function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;if(navigator.onLine){b.textContent='● ONLINE';b.classList.remove('offline');}else{b.textContent='● OFFLINE';b.classList.add('offline');}}
+let netOk=navigator.onLine,lastNetOk=navigator.onLine?Date.now():0,netTimer=0;
+function fmtTime(t){return t?new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'brak';}
+function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;b.textContent=netOk?'● ONLINE':'● OFFLINE';b.classList.toggle('offline',!netOk);b.title=netOk?'':'Ostatnia potwierdzona łączność: '+fmtTime(lastNetOk);
+  document.documentElement.classList.toggle('net-down',!netOk);
+  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki LIVE nie otworzą się — użyj zapisanego planu.'));}
+// navigator.onLine is true on ship Wi-Fi without internet, so confirm with a real request.
+async function probeNetwork(){
+  let ok=false;
+  if(navigator.onLine){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch('./version.json?probe='+Date.now(),{cache:'no-store',signal:c.signal});ok=r.ok&&typeof (await r.json()).version==='string';}catch(e){ok=false;} /* a captive portal's 200 page is not JSON */clearTimeout(t);}
+  const was=netOk;netOk=ok;if(ok)lastNetOk=Date.now();updateNetworkBadge();if(ok&&!was)checkGuideVersion();return ok;
+}
 function versionParts(v){return String(v).split('.').map(x=>parseInt(x,10)||0);}
 function isNewerVersion(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x>y)return true;if(x<y)return false;}return false;}
 async function checkGuideVersion(){
   if(swRegistration?.waiting){$('#updateText').textContent='Gotowa aktualizacja aplikacji. Odśwież teraz.';$('#updateBanner').classList.add('show');}
-  if(!navigator.onLine)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&(isNewerVersion(v.version,APP_VERSION)||(v.version===APP_VERSION&&Number(v.build||0)>APP_BUILD))){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
+  if(!netOk)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&(isNewerVersion(v.version,APP_VERSION)||(v.version===APP_VERSION&&Number(v.build||0)>APP_BUILD))){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
 }
-async function applyUpdate(){try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
+let updateRequested=false;
+async function applyUpdate(){updateRequested=true;try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
 function setupInstall(){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;$('#installBox').style.display='block';});
   $('#installBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('#installBox').style.display='none';});
@@ -258,7 +275,7 @@ function setupInstall(){
 }
 async function setupServiceWorker(){
   if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
-  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)checkGuideVersion();});});await swRegistration.update();checkGuideVersion();}catch(e){}
+  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested)location.reload();});swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)checkGuideVersion();});});await swRegistration.update();checkGuideVersion();}catch(e){}
 }
 function setupEvents(){
   document.addEventListener('click',e=>{
@@ -275,13 +292,13 @@ function setupEvents(){
   $('#replanBtn').addEventListener('click',replan);$('#planbNav').addEventListener('click',()=>openPlanBSheet(selectedIndex,true));$('#closePlanB').addEventListener('click',()=>closePlanBSheet(true));
   $('#planbDialog').addEventListener('close',()=>{if(suppressDialogNavigation){suppressDialogNavigation=false;return;}if(selectedView==='planb')navigateApp(selectedIndex,'today',{replace:true});});
   $('#applyUpdateBtn').addEventListener('click',applyUpdate);$('#dismissUpdateBtn').addEventListener('click',()=>$('#updateBanner').classList.remove('show'));
-  window.addEventListener('online',()=>{updateNetworkBadge();checkGuideVersion();});window.addEventListener('offline',updateNetworkBadge);
+  window.addEventListener('online',probeNetwork);window.addEventListener('offline',()=>{netOk=false;updateNetworkBadge();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')probeNetwork();});clearInterval(netTimer);netTimer=setInterval(probeNetwork,60000);
 }
 function init(){
   fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
   execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;replan();}});
   const state=readUrlState(),normalized=stateHref(state.idx,state.view);
   if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);
-  applyState(state.idx,state.view,{scroll:false});setupServiceWorker();checkGuideVersion();
+  applyState(state.idx,state.view,{scroll:false});setupServiceWorker();probeNetwork();
 }
 init();
