@@ -1183,3 +1183,267 @@ export const guideExtras={
     ]
   }
 };
+
+// Lokalne wydarzenia (dane statyczne, offline). Zebrane 2026-12-04 z publicznych źródeł; zawsze potwierdź godziny i bilety. Linki wymagają internetu.
+export const localEvents={
+  "2026-12-09": {
+    "note": "Dzień przylotu: traktuj wydarzenia jako opcję tylko przy dobrej energii. Ostrożnie z godzinami, sprawdź bilety.",
+    "items": [
+      {
+        "t": "Vizcaya Late: Holiday Evening",
+        "when": "śr 9 XII • 18:30–21:30",
+        "where": "Vizcaya Museum & Gardens",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Świąteczne dekoracje w domu, oświetlone ogrody po zmroku, lampiony do zrobienia, gorąca czekolada. Bilet wg organizatora: dorośli 15 USD, młodsi wg cennika Vizcaya (sprawdź), bilety online. Wcześniej odrzucone jako baseline po locie.",
+        "src": [
+          "Strona wydarzenia (Miami & Beaches)",
+          "https://www.miamiandbeaches.com/event/vizcaya-late-holiday-evening/42930"
+        ]
+      },
+      {
+        "t": "Nights of Lights Miami",
+        "when": "śr 9 XII • 18:00–23:00 (codziennie poza pon–wt do 15 XII)",
+        "where": "Fair Expo Center, Coral Way",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Świetlny park świąteczny z tramwajem Elf Express, pokazem kaskaderskim i mini zoo. Cennik niepodany na stronie, wstęp biletowany. Daleko od Wynwood, wymaga auta.",
+        "src": [
+          "Nights of Lights Miami",
+          "https://nightsoflightsmiami.com/"
+        ]
+      }
+    ]
+  },
+  "2026-12-10": {
+    "note": "Dzień South Beach ma twardy powrót o 15:00, więc wydarzenia wieczorne są tylko dodatkiem. Kolidująca opcja o 16:00 jest zamiennikiem końcówki dnia.",
+    "items": [
+      {
+        "t": "Nutcracker Magic (Miami City Ballet)",
+        "when": "czw 10 XII • 16:00",
+        "where": "Adrienne Arsht Center, Downtown",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Charytatywne wydarzenie baletowe. Strona nie podaje rekomendacji wiekowej ani czasu trwania; potwierdź u organizatora przed zakupem. Tylko jako zamiana końcówki South Beach.",
+        "src": [
+          "Miami City Ballet",
+          "https://www.miamicityballet.org/tickets-and-events/special-events/nutcracker-magic/"
+        ]
+      },
+      {
+        "t": "Nights of Lights Miami",
+        "when": "czw 10 XII • 18:00–23:00",
+        "where": "Fair Expo Center, Coral Way",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Świetlny park świąteczny z atrakcjami; wstęp biletowany, cennik niepodany na stronie. Wymaga dojazdu autem.",
+        "src": [
+          "Nights of Lights Miami",
+          "https://nightsoflightsmiami.com/"
+        ]
+      }
+    ]
+  },
+  "2026-12-11": {
+    "note": "Pakowanie 17:00–18:00; wieczorne opcje dopiero po nim i tylko przy dobrej energii (jutro wejście na statek).",
+    "items": [
+      {
+        "t": "Miami Worldcenter Night Market",
+        "when": "pt 11 XII • 17:00–21:00 (co piątek)",
+        "where": "Promenada Miami Worldcenter, Downtown",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Darmowy targ: ponad 40 lokalnych sprzedawców, jedzenie, rękodzieło, muzyka. Strona nie podaje dat grudniowych, tylko 'co piątek'; potwierdź przed wyjściem.",
+        "src": [
+          "Miami Worldcenter Night Market",
+          "https://themiamiguide.com/miami-worldcenter-night-market/"
+        ]
+      },
+      {
+        "t": "Zoo Lights w Zoo Miami",
+        "when": "pt 11 XII • 18:30–22:00",
+        "where": "Zoo Miami (południe aglomeracji)",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Świetlny wieczór w zoo, bilety tylko online i szybko się wyprzedają. Daleko, więc wcześniej odrzucone z powodu dodatkowego transferu. Cennik niepodany.",
+        "src": [
+          "Zoo Lights",
+          "https://www.zoomiami.org/zoo-lights"
+        ]
+      },
+      {
+        "t": "Nights of Lights Miami",
+        "when": "pt 11 XII • 18:00–23:00",
+        "where": "Fair Expo Center, Coral Way",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Świetlny park świąteczny; wstęp biletowany, wymaga dojazdu autem.",
+        "src": [
+          "Nights of Lights Miami",
+          "https://nightsoflightsmiami.com/"
+        ]
+      }
+    ]
+  },
+  "2026-12-12": {
+    "note": "Dzień zaokrętowania (odpłynięcie wg Royal). Wydarzeń miejskich nie planujemy; Miami Beach Holiday Extravaganza (wieczór) koliduje z rejsem.",
+    "items": []
+  },
+  "2026-12-13": {
+    "note": "Dzień morski: brak publicznych wydarzeń lokalnych. Program pokładowy sprawdzaj w aplikacji Royal (dostępna offline tylko częściowo).",
+    "items": []
+  },
+  "2026-12-14": {
+    "note": "Brak potwierdzonych, datowanych wydarzeń publicznych dla Mahahual w tym dniu (przeszukano oficjalne i lokalne źródła). Poniżej tylko stałe atrakcje, nie wydarzenia. Wycieczka Royal ma priorytet.",
+    "items": [
+      {
+        "t": "Spacer po malecónie w Mahahual",
+        "when": "cały dzień",
+        "where": "Malecón, Mahahual",
+        "kind": "standing",
+        "conf": "Średnia",
+        "why": "Pieszy deptak ok. 2 km: widok na morze, sklepy, restauracje i plaża. Bezpłatny. Tylko jeśli wycieczka Royal się skończy z zapasem do all-aboard.",
+        "src": [
+          "Heraldo de México (Quintana Roo)",
+          "https://quintanaroo.heraldodemexico.com.mx/local/2026/11/28/mahahual-en-temporada-de-cruceros-que-hacer-en-el-pueblo-de-la-costa-maya-y-cuanto-cuesta-18198.html"
+        ]
+      },
+      {
+        "t": "Obiad nad wodą przy malecónie",
+        "when": "po wycieczce",
+        "where": "Malecón, Mahahual",
+        "kind": "standing",
+        "conf": "Niska",
+        "why": "Lokalne lokale z owocami morza i ceviche wymienia lokalny dziennik. Ceny i dostępność niepotwierdzone, bez rezerwacji.",
+        "src": [
+          "Heraldo de México (Quintana Roo)",
+          "https://quintanaroo.heraldodemexico.com.mx/local/2026/11/28/mahahual-en-temporada-de-cruceros-que-hacer-en-el-pueblo-de-la-costa-maya-y-cuanto-cuesta-18198.html"
+        ]
+      }
+    ]
+  },
+  "2026-12-15": {
+    "note": "Brak publicznych wydarzeń w ciągu dnia dla Roatán w znalezionych źródłach. Wydarzenia hotelowe są wieczorne, po planowanym powrocie na statek, więc w praktyce nie do zrealizowania.",
+    "items": [
+      {
+        "t": "The Grand Holiday Chalet",
+        "when": "wt 15 XII • 18:00–22:00",
+        "where": "Kimpton Grand Roatán, West Bay",
+        "kind": "event",
+        "conf": "Niska",
+        "why": "Świąteczna impreza w lounge, oznaczona jako otwarta dla publiczności. Po godzinie powrotu na statek, więc raczej tylko do wiadomości.",
+        "src": [
+          "Kimpton Grand Roatán – wydarzenia",
+          "https://www.grandroatanresortandspa.com/us/en/honduras-resort/holidays/"
+        ]
+      }
+    ]
+  },
+  "2026-12-16": {
+    "note": "Świąteczny festiwal miejski w Parku Quintana Roo zaczyna się o 17:00 i 19:00, więc wymaga późnego all-aboard; sprawdź godzinę w Royal.",
+    "items": [
+      {
+        "t": "Festiwal świąteczny Mar de Estrellas",
+        "when": "śr 16 XII • 17:00 i 19:00",
+        "where": "Parque Quintana Roo, San Miguel de Cozumel",
+        "kind": "event",
+        "conf": "Średnia",
+        "why": "Programy sceniczne lokalnych szkół i grup (16 XII: 'Christmas Without Borders' i 'The Guardians and the Christmas Star'). Program zestawiony przez portal lokalny na podstawie programu gminy; sprawdź cozumel.gob.mx.",
+        "src": [
+          "Cozumel Anglers – grudzień 2026",
+          "https://www.cozumelanglers.com/post/cozumel-in-december-2026-christmas-events-fishing-things-to-do"
+        ]
+      },
+      {
+        "t": "Las Posadas (od 16 XII)",
+        "when": "od 16 XII, wieczorami",
+        "where": "dzielnice San Miguel",
+        "kind": "standing",
+        "conf": "Niska",
+        "why": "Dziewięć wieczorów tradycyjnych śpiewów, głównie dzielnicowych i prywatnych; brak godzin i miejsc w źródłach. Tradycja, nie wydarzenie z biletem.",
+        "src": [
+          "This Is Cozumel – wydarzenia",
+          "https://thisiscozumel.com/tourist-info/100-cozumel-events-and-public-holidays/"
+        ]
+      }
+    ]
+  },
+  "2026-12-17": {
+    "note": "Dzień morski: brak publicznych wydarzeń lokalnych. Program pokładowy w aplikacji Royal.",
+    "items": []
+  },
+  "2026-12-18": {
+    "note": "CocoCay to prywatna wyspa Royal: brak wydarzeń lokalnych. Program dnia w aplikacji Royal.",
+    "items": []
+  },
+  "2026-12-19": {
+    "note": "Dzień po rejsie; opcje wieczorne tylko przy dobrej energii. Frost Science jest już w planie dnia.",
+    "items": [
+      {
+        "t": "Just for Me: Snowy Holiday",
+        "when": "sob 19 XII • 10:00–11:30",
+        "where": "Frost Science, Downtown",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Poranny program rodzinny: 'zrób śnieg w Miami'. Oficjalny kalendarz Frost Science wymienia go dla rodzin; cennik i rezerwacja do sprawdzenia na stronie wydarzenia.",
+        "src": [
+          "Kalendarz Frost Science",
+          "https://www.frostscience.org/calendar-events/"
+        ]
+      },
+      {
+        "t": "MOC Holiday Boat Parade",
+        "when": "sob 19 XII • 18:00–21:00",
+        "where": "Bayfront Park, Downtown",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Oficjalny punkt widokowy parady łodzi: DJ, rozrywka rodzinna, food trucki. Wstęp: strona nie podaje ceny. Blisko Downtown.",
+        "src": [
+          "Bayfront Park – wydarzenie",
+          "https://www.bayfrontparkmiami.com/events/moc-holiday-boat-parade"
+        ]
+      },
+      {
+        "t": "Miami Beach Holiday Festival of Lights",
+        "when": "sob 19 XII • 18:00–21:00",
+        "where": "Lummus Park, Ocean Drive 13–14 St",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Orkiestra symfoniczna na żywo, projekcje na fasadach, postacie świąteczne, 6-metrowa choinka. Program rodzinny wg miasta; cena niepodana.",
+        "src": [
+          "Miami Beach – wydarzenie",
+          "https://events.miamibeachfl.gov/event/miami-beach-holiday-festival-of-lights/2026-12-19/"
+        ]
+      }
+    ]
+  },
+  "2026-12-20": {
+    "note": "Dzień wylotu: priorytet to MIA. Tylko krótkie opcje poranne, jeśli bagaże i transfer są pod kontrolą.",
+    "items": [
+      {
+        "t": "Lincoln Road Farmer's Market",
+        "when": "nd 20 XII • 9:00–18:00",
+        "where": "Lincoln Road, Miami Beach",
+        "kind": "event",
+        "conf": "Wysoka",
+        "why": "Darmowy targ niedzielny. Daleko od Downtown, więc tylko przy dużym zapasie czasu.",
+        "src": [
+          "Miami Beach – wydarzenie",
+          "https://events.miamibeachfl.gov/event/lincoln-road-farmers-market/2026-12-20/"
+        ]
+      },
+      {
+        "t": "The Nutcracker (Miami City Ballet), matinée",
+        "when": "nd 20 XII • 12:00",
+        "where": "Adrienne Arsht Center, Downtown",
+        "kind": "event",
+        "conf": "Niska",
+        "why": "Spektakl ok. 2 godz. z przerwą; koliduje z planowanym wyjazdem na MIA, więc tylko do wiadomości.",
+        "src": [
+          "Arsht Center",
+          "https://www.arshtcenter.org/tickets/2026-2027/miami-city-ballet/miami-city-ballet-george-balanchines-the-nutcracker/"
+        ]
+      }
+    ]
+  }
+};

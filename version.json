@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 2: realny test połączenia, aktualizacja bez nagłego przeładowania, ostrzeżenie przy linkach LIVE offline, kontrola hashy w QA",
+  "note": "Build 3: wydarzenia lokalne na każdy dzień (dane statyczne, linki online)",
   "min_schema": 2,
-  "build": 2
+  "build": 3
 }
