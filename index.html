@@ -16,7 +16,7 @@ document.documentElement.setAttribute('data-theme',l?'light':'dark');var t=docum
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miami+Icon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="styles.css?v=094-r11">
+<link rel="stylesheet" href="styles.css?v=094-r12">
 <title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
@@ -44,12 +44,12 @@ document.documentElement.setAttribute('data-theme',l?'light':'dark');var t=docum
   <section class="card v-today" id="todayCard">
     <div class="daybar">
       <button type="button" class="arrow" id="prevDay" aria-label="Poprzedni dzień">‹</button>
-      <div class="daytitle"><div class="kicker">⭐ TRYB DZISIAJ</div><h2 id="todayTitle">Wybierz dzień</h2></div>
+      <div class="daytitle"><div class="kicker" id="todayKicker">⭐ TRYB DZISIAJ</div><h2 id="todayTitle">Wybierz dzień</h2></div>
       <button type="button" class="arrow" id="nextDay" aria-label="Następny dzień">›</button>
     </div>
     <select id="previewDay" class="dayselect sr-only" aria-label="Wybierz dzień podróży"></select>
     <section class="exec-panel now-card" aria-labelledby="execHeading">
-      <div class="kicker" id="execHeading">TERAZ</div>
+      <div class="kicker" id="execHeading">NASTĘPNY NIEODHACZONY PUNKT</div>
       <p id="execNext" class="nowtext"></p>
       <p id="execProgress" class="small"></p>
       <details class="timing" id="timingBox">
@@ -229,6 +229,6 @@ document.documentElement.setAttribute('data-theme',l?'light':'dark');var t=docum
   </div>
 </nav>
 
-<script type="module" src="app.js?v=094-r11"></script>
+<script type="module" src="app.js?v=094-r12"></script>
 </body>
 </html>

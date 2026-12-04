@@ -55,7 +55,7 @@ if bad_route in data+index:
 if good_route not in data+index or "kierunku Palmetto" not in data+index:
     errors.append("Dec20 transit backup must state Green Line northbound toward Palmetto to Earlington Heights.")
 
-for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r11\""):
+for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r12\""):
     if token not in index:
         errors.append(f"Modern UI hook missing: {token}")
 if "typeof (await r.json()).version==='string'" not in app: errors.append("Connectivity probe must validate version.json payload (captive portal 200 pages)")
@@ -104,7 +104,8 @@ private_patterns={
     "hotel name/address":r"(?i)yotel|227 NE 2nd|\bVela\b",
     "home city":r"Gdańsk|Gdańska",
     "child / child seat":r"(?i)fotelik|car seat|dziecko|dziecka|dzieci\b|\bwózek|trójk",
-    "flight times":r"(?i)\b(19:35|17:35|16:35|08:50|14:10)\b",
+    "flight times":r"(?i)\b(19:35|17:35|16:35|08:50|14:10)\b|\b1175\b|\b1055\b",
+    "cabin number":r"(?i)kabin\w*\s+[A-Z]?\d?-?\d{4}\b",
     "show times":r"\b(19:15|19:45)\b",
     "prices paid":r"\$\d{2,3}\.\d{2}",
     "e-mail address":r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}",
