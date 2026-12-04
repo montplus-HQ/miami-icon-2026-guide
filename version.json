@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 10: motyw jasny (Auto/Jasny/Ciemny), zmienne kolorów",
+  "note": "Build 11: Moje adresy (lokalne adresy noclegów w nawigacji)",
   "min_schema": 2,
-  "build": 10
+  "build": 11
 }
