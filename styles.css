@@ -171,7 +171,7 @@ html,body{overscroll-behavior-y:contain}
 details.card{padding:2px 16px 12px}
 details.card>summary{font-size:17px}
 details.card[open]>summary{margin-bottom:6px}
-html.net-down :is(#live-center,.card.live) a.btn:not([href*="royalcaribbean.com"]){opacity:.5;background:var(--offbg);border-color:var(--offline)}
+html.net-down :is(#live-center,.card.live) a.btn:not([href*="royalcaribbean.com"]){opacity:.5;background:var(--offbg);border-color:var(--offline);color:var(--text)!important}
 .hero h1{font-size:22px}
 
 /* UI-8: motyw jasny (wysoki kontrast na słońcu); przyciski na kolorowym tle zawsze z białym tekstem */
