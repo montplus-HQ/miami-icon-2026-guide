@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r10';
+import { setupExecution, makeStorage } from './execution.js?v=094-r11';
 const APP_VERSION='0.9.4';
-const APP_BUILD=10;
+const APP_BUILD=11;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -187,7 +187,7 @@ function applyState(idx,view,{scroll=true}={}){
 }
 function dayNum(d){return Number(d.date.slice(-2));}
 function privAddr(d){return (execution?execution.getAddress(dayNum(d)>=19?'address_dt':'address'):'').trim();}
-function privHref(d,p,which){const a=privAddr(d);return a?gmaps(a,which==='return'?'driving':(p.primary||'transit')):'https://www.google.com/maps';}
+function privHref(d,p,which){const a=privAddr(d);return a?gmaps(a,which==='return'?(p.primary==='transit'?'transit':'driving'):(p.primary||'transit')):'https://www.google.com/maps';}
 function navReturnLabel(d,p){const n=dayNum(d);return p.privateReturn?(privAddr(d)?"↩ Nawiguj do noclegu":"↩ Adres z prywatnego planu"):n===20?"✈ MIA — terminal odlotów":n===12?"⚓ PortMiami — potwierdź terminal":n>=13&&n<=18?"🚢 Royal — czas / all-aboard":"↩ Powrót / baza";}
 function phaseOptions(d){const n=dayNum(d),u=[["unknown","Nie ustalono / wybierz etap"]];if(n===9)return [...u,["before","Przed przylotem / w podróży"],["airport","Na lotnisku w Miami"],["lodging","Już w noclegu"]];if(n===12)return [...u,["city","Przed transferem / w drodze"],["terminal","W terminalu, przed wejściem"],["onboard","Już na statku"]];if(n>=14&&n<=16)return [...u,["before","Przed zbiórką Royal SHOREX"],["during","W trakcie wycieczki Royal"],["after","Po wycieczce, poza statkiem"],["onboard","Już na statku"]];if(n===18)return [...u,["before","Na statku przed wyspą"],["ashore","Na CocoCay"],["onboard","Już po powrocie na statek"]];if(n===19)return [...u,["onboard","Jeszcze na statku / w terminalu"],["bags","Bagaże jeszcze z nami"],["stored","Bagaże zabezpieczone w hotelu"]];if(n===20)return [...u,["city","Jeszcze w mieście / w drodze"],["airport","Już w terminalu odlotów"]];return [["normal","Zwiedzanie / dzień na statku"]];}
 function buildReplan(d,p,e,t,phase="unknown"){
