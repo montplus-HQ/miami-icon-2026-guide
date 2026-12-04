@@ -238,7 +238,9 @@ let planBContextDate="";
 function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;renderPlanBControls();}
 function segFor(containerId,selectId,items){
   const host=$(containerId),sel=$(selectId);if(!host||!sel)return;
+  const had=host.contains(document.activeElement),fv=had?document.activeElement.dataset.segValue:null;
   host.innerHTML=items.map(([v,t])=>`<button type="button" class="chip" role="radio" aria-checked="${String(sel.value)===String(v)}" data-seg-select="${selectId}" data-seg-value="${v}">${t}</button>`).join('');
+  if(had){const b=[...host.querySelectorAll('[data-seg-value]')].find(x=>x.dataset.segValue===fv);if(b)b.focus({preventScroll:true});}
 }
 function renderPlanBControls(){
   const d=trip[Number($('#planbDay').value)];
