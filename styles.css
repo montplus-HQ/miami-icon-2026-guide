@@ -146,3 +146,7 @@ body[data-view=today] :is(.v-live,.v-day,.v-more),body[data-view=day] :is(.v-tod
 .timing .exec-timing{border:0;padding:0}
 .timing[data-state=active]{border-color:#765c12}
 .timing[data-state=active] summary{display:none}
+
+/* Android/Chrome: brak przypadkowego odświeżenia przeciągnięciem w dół w trybie standalone; baner instalacji nad widokami */
+html,body{overscroll-behavior-y:contain}
+.installbox{margin:0 0 10px}

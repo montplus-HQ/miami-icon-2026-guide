@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r6';
+import { setupExecution, makeStorage } from './execution.js?v=094-r7';
 const APP_VERSION='0.9.4';
-const APP_BUILD=6;
+const APP_BUILD=7;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -283,7 +283,8 @@ async function checkGuideVersion(){
 let updateRequested=false;
 async function applyUpdate(){updateRequested=true;try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
 function setupInstall(){
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;$('#installBox').style.display='block';});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;if(!standalone())$('#installBox').style.display='block';});
+  const standalone=()=>window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone);
   $('#installBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('#installBox').style.display='none';});
   $('#installLaterBtn').addEventListener('click',()=>$('#installBox').style.display='none');
 }
@@ -293,14 +294,14 @@ async function setupServiceWorker(){
 }
 function setupEvents(){
   document.addEventListener('click',e=>{
-    const appLink=e.target.closest('[data-app-view]');if(appLink){e.preventDefault();const idx=Number(appLink.dataset.dayIndex??selectedIndex);navigateApp(Number.isNaN(idx)?selectedIndex:idx,appLink.dataset.appView||'today');return;}
+    const appLink=e.target.closest('[data-app-view]');if(appLink){e.preventDefault();const idx=Number(appLink.dataset.dayIndex??selectedIndex);navigateApp(Number.isNaN(idx)?selectedIndex:idx,appLink.dataset.appView||'today',{replace:appLink.classList.contains('nav')||appLink.classList.contains('daychip')});return;}
     const alertBtn=e.target.closest('[data-alert-id]');if(alertBtn){toggleAlert(alertBtn.dataset.alertId);return;}
     const copyBtn=e.target.closest('[data-copy-address]');if(copyBtn){copyText(copyBtn.dataset.copyAddress,copyBtn);return;}
     if(e.target.closest('[data-open-planb]')){openPlanBSheet(selectedIndex,true);return;}
   });
-  $('#previewDay').addEventListener('change',e=>navigateApp(Number(e.target.value),'today'));
-  $('#prevDay').addEventListener('click',()=>{if(selectedIndex>0)navigateApp(selectedIndex-1,'today');});
-  $('#nextDay').addEventListener('click',()=>{if(selectedIndex<trip.length-1)navigateApp(selectedIndex+1,'today');});
+  $('#previewDay').addEventListener('change',e=>navigateApp(Number(e.target.value),'today',{replace:true}));
+  $('#prevDay').addEventListener('click',()=>{if(selectedIndex>0)navigateApp(selectedIndex-1,'today',{replace:true});});
+  $('#nextDay').addEventListener('click',()=>{if(selectedIndex<trip.length-1)navigateApp(selectedIndex+1,'today',{replace:true});});
   document.addEventListener('click',e=>{const chip=e.target.closest('[data-phase]');if(!chip)return;const sel=$('#execPhase');sel.value=chip.dataset.phase;sel.dispatchEvent(new Event('change',{bubbles:true}));renderPhaseChips();});
   // The same checklist exists in "Dziś" and "Dzień": keep both views in sync without re-rendering (keeps focus).
   document.addEventListener('change',e=>{const el=e.target.closest?.('[data-progress-index]');if(!el)return;document.querySelectorAll('[data-progress-index="'+el.dataset.progressIndex+'"][data-progress-day="'+el.dataset.progressDay+'"]').forEach(o=>{if(o!==el)o.checked=el.checked;});});
