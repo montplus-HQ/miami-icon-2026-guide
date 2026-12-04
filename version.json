@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 8: Plan B w 2 dotknięciach (wynik na górze, segmenty, prefill etapu)",
+  "note": "Build 9: karta dnia z akordeonami i nową kolejnością, grupy Na żywo, linki wyszarzone offline",
   "min_schema": 2,
-  "build": 8
+  "build": 9
 }
