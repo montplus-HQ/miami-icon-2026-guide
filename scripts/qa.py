@@ -96,6 +96,24 @@ for label,pat in secret_patterns.items():
     if re.search(pat,combined):
         errors.append(f"Possible secret found: {label}")
 
+
+# Public repo: block personal details that were deliberately anonymized (hotel, home city, flight/show times, child mentions).
+public_files=[p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and "scripts" not in p.parts and p.suffix in {".js",".html",".md",".txt",".json",".webmanifest",".css"}]
+private_patterns={
+    "hotel name/address":r"(?i)yotel|227 NE 2nd|\bVela\b",
+    "home city":r"Gdańsk|Gdańska",
+    "child / child seat":r"(?i)fotelik|car seat|dziecko|dziecka|dzieci\b|\bwózek|trójk",
+    "flight times":r"(?i)\b(19:35|17:35|16:35|08:50|14:10)\b",
+    "show times":r"\b(19:15|19:45)\b",
+    "prices paid":r"\$\d{2,3}\.\d{2}",
+    "e-mail address":r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}",
+}
+for f in public_files:
+    text=f.read_text(encoding="utf-8",errors="ignore")
+    for label,pat in private_patterns.items():
+        m=re.search(pat,text)
+        if m: errors.append(f"Privacy: {label} in {f.relative_to(ROOT)}: {m.group(0)!r}")
+
 # Do not put actual personal data or booking IDs in this PUBLIC test script.
 # Generic pattern checks are not a complete privacy audit; compare locally to private sources before a release.
 for pattern in (r"(?i)\b(?:numer rezerwacji|booking reference|numer kabiny|numer apartamentu)\s*[:=]\s*[A-Z0-9-]{4,}",):

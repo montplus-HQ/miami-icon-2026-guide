@@ -7,7 +7,7 @@ const pad=n=>String(n).padStart(2,'0');
 export const clockString=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
 export function wallClock(epoch,zone){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(epoch)).map(x=>[x.type,x.value]));
-  return {date:`${parts.year}-${parts.month}-${parts.day}`,minute:Number(parts.hour)*60+Number(parts.minute),label:zone==='America/New_York'?'Miami (strefa lokalna)':'Gdańsk (strefa lokalna)'};
+  return {date:`${parts.year}-${parts.month}-${parts.day}`,minute:Number(parts.hour)*60+Number(parts.minute),label:zone==='America/New_York'?'Miami (strefa lokalna)':'czas domowy'};
 }
 export function parseShipAnchor(value,now){
   const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value||'');if(!m)return null;
@@ -36,15 +36,15 @@ export function deadline(d,phase,clock,allAboard){
   if(n===11){target=15*60+15;label='Cel rozpoczęcia powrotu';note='Pakowanie 17:00–18:00; Vizcaya warunkowo.';}
   if(n===12&&phase==='city'){target=570;label='Cel wyjazdu do portu';note='Wcześniej przy utrudnieniach; terminal i slot wg Royal.';}
   if(n===12&&phase==='terminal'){target=690;label='Planowany początek slotu odprawy';note='Aktualny slot i instrukcje Royal mają pierwszeństwo.';}
-  if(n===12&&phase==='onboard'){target=1110;label='Cel dojścia do teatru';note='Headliner 19:15 tylko po muster i jeśli rodzina gotowa.';}
-  if(n===13){target=1110;label='Cel dojścia na STARBURST';note='Show 19:00, wg Royal; zdrowie rodziny ważniejsze.';}
-  if(n===17){target=1140;label='Cel dojścia na AQUA ACTION!';note='Show 19:45, wg Royal; zdrowie rodziny ważniejsze.';}
+  if(n===12&&phase==='onboard'){target=1110;label='Cel dojścia do teatru';note='Wieczorny show tylko po muster i jeśli rodzina gotowa.';}
+  if(n===13){target=1110;label='Cel dojścia na STARBURST';note='Show wg Royal; zdrowie rodziny ważniejsze.';}
+  if(n===17){target=1140;label='Cel dojścia na AQUA ACTION!';note='Show wg Royal; zdrowie rodziny ważniejsze.';}
   if(n>=14&&n<=16){
     if(phase==='before'){target={14:510,15:480,16:570}[n];label='Planowany start wycieczki';note='UWAGA: zbiórka z biletu Royal może być wcześniej. Nie czekaj na ten zegar.';}
     else if(phase==='during'||phase==='after'){target={14:900,15:810,16:960}[n];label='Cel wejścia na statek';isReturn=true;note='Podczas wycieczki pozostań z grupą i informuj przewodnika.';}
   }
   if(n===18){if(phase==='ashore'||phase==='before'){target=915;label='Cel wejścia na statek';isReturn=true;note='Powrót rozpocznij najpóźniej 14:45 lub wcześniej wg Royal.';}else if(phase==='onboard'){target=1100;label='Cel dojścia na Wizard of Oz';note='Najpierw pakowanie i posiłek; show 19:00.';}}
-  if(n===20&&phase==='city'){target=870;label='Cel wyjazdu na MIA';note='Terminal 15:30–16:00; lot 19:35. 16:35 to minimalny próg, nie cel.';}
+  if(n===20&&phase==='city'){target=870;label='Cel wyjazdu na MIA';note='Terminal 15:30–16:00. Minimum to 3 h przed odlotem, nie cel.';}
   if(n===20&&phase==='airport'){target=1175;label='Planowany wylot';note='Gate, zamknięcie odprawy i boardingu są wcześniejsze. Sprawdź LOT teraz.';}
   if(target===null)return null;
   if(isReturn){const a=min(allAboard);if(a!==null){target=Math.min(target,Math.max(0,a-30));note+=' All-aboard wpisany ręcznie; wcześniejszy cel obowiązuje.';}else note+=' All-aboard niepotwierdzony — sprawdź w Royal; zegar to tylko cel planu.';}
@@ -82,7 +82,7 @@ export function setupExecution({getDay,phaseOptions,openPlanB,onStorage}){
  function progressHTML(d){return d.core.map((r,i)=>`<li class="exec-step"><label><input type="checkbox" data-progress-index="${i}" data-progress-day="${d.date}" ${progress(d,r)?'checked':''}><span>${esc(r)}</span></label></li>`).join('');}
  function setDay(){const d=getDay();if(!d)return;if(selectedDate!==d.date){selectedDate=d.date;phase=phaseOptions(d)[0][0];allAboard='';$('#execPhase').innerHTML=phaseOptions(d).map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');$('#execPhase').value=phase;$('#allAboard').value='';}const n=dayNumber(d);$('#execShip').hidden=!(n>=13&&n<=18||n===12&&phase==='onboard');$('#execAllAboard').hidden=!(n>=14&&n<=16||n===18);tick();}
  function tick(){const d=getDay();if(!d)return;const now=Date.now(),clock=timeBasis(d,phase,now,anchor),t=deadline(d,phase,clock,allAboard),n=dayNumber(d),done=d.core.filter(r=>progress(d,r)).length;
-  $('#execClock').textContent=clock?`${clockString(clock.minute)} • ${clock.date} • ${clock.label}`:n===9?'Dzień lotu: Gdańsk / Miami — patrz godziny lokalne w planie.':'Potwierdź aktualną datę i czas statku z Royal.';
+  $('#execClock').textContent=clock?`${clockString(clock.minute)} • ${clock.date} • ${clock.label}`:n===9?'Dzień lotu — godziny lokalne wg dokumentów lotu.':'Potwierdź aktualną datę i czas statku z Royal.';
   $('#execDeadline').textContent=t?`${t.label}: ${clockString(t.target)} • ${t.remaining>0?`${Math.floor(t.remaining/60)} h ${t.remaining%60} min`:t.remaining===0?'czas docelowy teraz':`cel minął ${Math.abs(t.remaining)} min temu`}`:clock&&clock.date!==d.date?'Podgląd innego dnia — bez odliczania.':'Wybierz rzeczywisty etap; odliczanie tylko dla właściwego dnia i podstawy czasu.';
   $('#execDeadline').className=t&&t.remaining<=60?'exec-warning':'exec-deadline';$('#execDeadlineNote').textContent=t?t.note:'Zegar telefonu może być błędny. Potwierdź czas i terminy u przewoźnika. Brak odliczania nie oznacza braku obowiązków.';
   $('#execProgress').textContent=`${done}/${d.core.length} oznaczonych jako wykonane (ręcznie).`;
