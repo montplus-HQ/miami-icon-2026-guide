@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miami+Icon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="styles.css?v=094-r7">
+<link rel="stylesheet" href="styles.css?v=094-r8">
 <title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
@@ -167,29 +167,35 @@
     </div>
 
     <div class="planb-context" id="planbContext">Wybierz dzień i sytuację.</div>
-    <label for="planbDay"><b>Którego dnia dotyczy zmiana?</b></label>
+    <div id="result" role="status" aria-live="polite"></div>
+
+    <div class="kicker" style="margin-top:14px">ZMIEŃ ZAŁOŻENIA</div>
+    <label for="planbDay" class="small">Którego dnia dotyczy zmiana?</label>
     <select id="planbDay" class="dayselect"></select>
 
-    <label for="planbPhase"><b>Na jakim etapie jesteście?</b></label>
-    <select id="planbPhase" aria-label="Aktualny etap podróży"></select>
+    <div class="small" style="margin-top:10px"><b>Na jakim etapie jesteście?</b></div>
+    <div id="planbPhaseChips" class="chips" role="radiogroup" aria-label="Etap dnia"></div>
+    <select id="planbPhase" class="sr-only" aria-label="Aktualny etap podróży"></select>
     <p class="small">Wybierz faktyczny etap; aplikacja nie zna Twojej pozycji ani stanu odprawy/wycieczki.</p>
-    <h3>Jak wyglądamy?</h3>
-    <select id="energy">
+
+    <div class="small"><b>Jak się czujecie?</b></div>
+    <div id="energySeg" class="seg" role="radiogroup" aria-label="Energia"></div>
+    <select id="energy" class="sr-only" aria-label="Energia">
       <option value="good">🙂 dobra energia</option>
       <option value="mid">😐 średnia energia</option>
       <option value="low">🫠 koniec baterii</option>
     </select>
 
-    <h3>Ile czasu chcemy przeznaczyć na opcjonalne atrakcje?</h3>
-    <select id="timeleft">
+    <div class="small"><b>Ile czasu na opcjonalne atrakcje?</b></div>
+    <div id="timeSeg" class="seg" role="radiogroup" aria-label="Czas na atrakcje"></div>
+    <select id="timeleft" class="sr-only" aria-label="Czas na atrakcje">
       <option value="30">30 min</option>
       <option value="60">około 1 h</option>
       <option value="120">2 h lub więcej</option>
     </select>
 
     <p class="small">Energia i czas opcjonalny nie zmieniają terminów lotu, zbiórek, wejścia na statek ani all-aboard. Czas statku i instrukcje Royal mają pierwszeństwo.</p>
-    <button class="btn green full" style="margin-top:12px" id="replanBtn">Pokaż Plan B dla tego dnia</button>
-    <div id="result" role="status" aria-live="polite"></div>
+    <button class="btn full" style="margin-top:8px" id="replanBtn">Przelicz Plan B</button>
   </div>
 </dialog>
 
@@ -203,6 +209,6 @@
   </div>
 </nav>
 
-<script type="module" src="app.js?v=094-r7"></script>
+<script type="module" src="app.js?v=094-r8"></script>
 </body>
 </html>

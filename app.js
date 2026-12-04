@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r7';
+import { setupExecution, makeStorage } from './execution.js?v=094-r8';
 const APP_VERSION='0.9.4';
-const APP_BUILD=7;
+const APP_BUILD=8;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -232,13 +232,25 @@ function buildReplan(d,p,e,t,phase="unknown"){
 }
 function replan(){
  const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},phase=$('#planbPhase').value,requestedTime=Number($('#timeleft').value),available=execution?execution.planBTime(d,phase,requestedTime):requestedTime,r=buildReplan(d,p,$('#energy').value,available,phase),notice=execution?.planBNotice(d,phase)||'';
- $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline"><b>Decyzja teraz:</b> '+r.decision+(notice?'<p class="exec-warning">'+notice+'</p>':'')+'</div><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div><div class="planbline"><b>HARD / nie zgubić:</b> '+d.hard+'</div><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
+ $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline planbdecision"><b>Decyzja teraz:</b> '+r.decision+(notice?'<p class="exec-warning">'+notice+'</p>':'')+'</div><div class="planbline"><b>Nieprzekraczalne:</b> '+d.hard+'</div><details class="fold"><summary>Zostaje / odpuszczamy / reguła dnia</summary><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div></details><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
 }
 let planBContextDate="";
-function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;}
+function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;renderPlanBControls();}
+function segFor(containerId,selectId,items){
+  const host=$(containerId),sel=$(selectId);if(!host||!sel)return;
+  host.innerHTML=items.map(([v,t])=>`<button type="button" class="chip" role="radio" aria-checked="${String(sel.value)===String(v)}" data-seg-select="${selectId}" data-seg-value="${v}">${t}</button>`).join('');
+}
+function renderPlanBControls(){
+  const d=trip[Number($('#planbDay').value)];
+  if(d) segFor('#planbPhaseChips','#planbPhase',phaseOptions(d).map(x=>[x[0],x[1]]));
+  segFor('#energySeg','#energy',[['good','🙂 Dobrze'],['mid','😐 Średnio'],['low','🫠 Koniec baterii']]);
+  segFor('#timeSeg','#timeleft',[['30','30 min'],['60','ok. 1 h'],['120','2 h+']]);
+}
 function openPlanBSheet(idx=selectedIndex,navigate=true){
   const dlg=$('#planbDialog'); if(!dlg.open){planBContextDate='';$('#result').innerHTML='';}
   $('#planbDay').value=idx; updatePlanBContext(idx);
+  if(!dlg.open&&execution){const ph=execution.getPhase();if(phaseOptions(trip[idx]).some(x=>x[0]===ph)){$('#planbPhase').value=ph;renderPlanBControls();}}
+  replan();
   if(!dlg.open){if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');}
   if(navigate&&selectedView!=='planb') navigateApp(idx,'planb');
 }
@@ -305,10 +317,11 @@ function setupEvents(){
   document.addEventListener('click',e=>{const chip=e.target.closest('[data-phase]');if(!chip)return;const sel=$('#execPhase');sel.value=chip.dataset.phase;sel.dispatchEvent(new Event('change',{bubbles:true}));renderPhaseChips();});
   // The same checklist exists in "Dziś" and "Dzień": keep both views in sync without re-rendering (keeps focus).
   document.addEventListener('change',e=>{const el=e.target.closest?.('[data-progress-index]');if(!el)return;document.querySelectorAll('[data-progress-index="'+el.dataset.progressIndex+'"][data-progress-day="'+el.dataset.progressDay+'"]').forEach(o=>{if(o!==el)o.checked=el.checked;});});
-  $('#planbDay').addEventListener('change',e=>{const idx=Number(e.target.value);updatePlanBContext(idx);if(selectedView==='planb')navigateApp(idx,'planb',{replace:true});if($('#result').innerHTML.trim())replan();});
-  $('#planbPhase').addEventListener('change',()=>replan());
-  $('#energy').addEventListener('change',()=>{if($('#result').innerHTML.trim())replan();});
-  $('#timeleft').addEventListener('change',()=>{if($('#result').innerHTML.trim())replan();});
+  $('#planbDay').addEventListener('change',e=>{const idx=Number(e.target.value);updatePlanBContext(idx);if(selectedView==='planb')navigateApp(idx,'planb',{replace:true});renderPlanBControls();replan();});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-seg-select]');if(!b)return;const sel=$(b.dataset.segSelect);sel.value=b.dataset.segValue;sel.dispatchEvent(new Event('change',{bubbles:true}));});
+  $('#planbPhase').addEventListener('change',()=>{renderPlanBControls();replan();});
+  $('#energy').addEventListener('change',()=>{renderPlanBControls();replan();});
+  $('#timeleft').addEventListener('change',()=>{renderPlanBControls();replan();});
   $('#replanBtn').addEventListener('click',replan);$('#planbNav').addEventListener('click',()=>openPlanBSheet(selectedIndex,true));$('#closePlanB').addEventListener('click',()=>closePlanBSheet(true));
   $('#planbDialog').addEventListener('close',()=>{if(suppressDialogNavigation){suppressDialogNavigation=false;return;}if(selectedView==='planb')navigateApp(selectedIndex,'today',{replace:true});});
   $('#applyUpdateBtn').addEventListener('click',applyUpdate);$('#dismissUpdateBtn').addEventListener('click',()=>$('#updateBanner').classList.remove('show'));
@@ -316,7 +329,7 @@ function setupEvents(){
 }
 function init(){
   fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
-  execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;replan();}});
+  execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;renderPlanBControls();replan();}});
   const state=readUrlState(),normalized=stateHref(state.idx,state.view);
   if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);
   applyState(state.idx,state.view,{scroll:false});setupServiceWorker();probeNetwork();

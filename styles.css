@@ -91,7 +91,7 @@ button,a,select{touch-action:manipulation}
 .sheet-inner{padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet-handle{width:44px;height:5px;border-radius:999px;background:#5b6d85;margin:2px auto 12px}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:linear-gradient(var(--card) 82%,rgba(18,27,43,0));padding:4px 0 12px;z-index:2}
-.sheet-close{border:0;background:#1c2b41;color:#fff;width:44px;height:44px;border-radius:13px;font-size:20px;cursor:pointer}
+.sheet-close{border:0;background:#1c2b41;color:#fff;width:48px;height:48px;border-radius:13px;font-size:20px;cursor:pointer}
 .planb-context{background:#0e1725;border:1px solid #2e4665;border-radius:14px;padding:10px 12px;margin:8px 0 12px}
 .view-fade{view-transition-name:main-view}
 ::view-transition-old(main-view),::view-transition-new(main-view),::view-transition-old(day-detail),::view-transition-new(day-detail){animation-duration:.18s}
@@ -150,3 +150,12 @@ body[data-view=today] :is(.v-live,.v-day,.v-more),body[data-view=day] :is(.v-tod
 /* Android/Chrome: brak przypadkowego odświeżenia przeciągnięciem w dół w trybie standalone; baner instalacji nad widokami */
 html,body{overscroll-behavior-y:contain}
 .installbox{margin:0 0 10px}
+
+/* UI-5: Plan B w 2 dotknięciach — wynik na górze, segmenty zamiast list */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.seg .chip{text-align:center;justify-content:center;padding:8px 6px;font-size:14px;border-radius:14px}
+#result .result{margin:0 0 4px}
+.planbdecision{font-size:18px;line-height:1.4}
+.planbdecision b{display:block;font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:360px){.seg{grid-template-columns:1fr}}
+#result .fold{margin-top:10px}

@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 7: Android — Wstecz bez pętli po zakładkach, ikony maskable, baner instalacji w każdym widoku",
+  "note": "Build 8: Plan B w 2 dotknięciach (wynik na górze, segmenty, prefill etapu)",
   "min_schema": 2,
-  "build": 7
+  "build": 8
 }
