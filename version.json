@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 11: Moje adresy (lokalne adresy noclegów w nawigacji)",
+  "note": "Build 12: audyt — etykiety TERAZ/PODGLĄD, usunięta godzina lotu z kodu",
   "min_schema": 2,
-  "build": 11
+  "build": 12
 }

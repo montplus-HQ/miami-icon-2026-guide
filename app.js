@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r11';
+import { setupExecution, makeStorage } from './execution.js?v=094-r12';
 const APP_VERSION='0.9.4';
-const APP_BUILD=11;
+const APP_BUILD=12;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -166,7 +166,7 @@ function renderTodayCompact(idx){
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?privHref(d,p,'return'):gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving')));
   const foods=d.food.slice(0,2).map(f=>`${f[0]} • ${f[1]}`).join(' / ');
   const ev=(localEvents[d.date]||{items:[]}).items;
-  $('#todayTitle').textContent=d.label+' — '+d.title; $('#previewDay').value=idx; $('#planbDay').value=idx;
+  $('#todayTitle').textContent=d.label+' — '+d.title; {const k=$('#todayKicker');if(k)k.textContent=dayIndexByPhoneDate()===idx?'⭐ TRYB DZISIAJ':'📅 PODGLĄD DNIA (nie dziś wg telefonu)';} $('#previewDay').value=idx; $('#planbDay').value=idx;
   $('#prevDay').disabled=idx<=0; $('#nextDay').disabled=idx>=trip.length-1;
   $('#todayActions').innerHTML=`<div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">NIEPRZEKRACZALNE</div><strong>${d.hard}</strong></div></div>
   <div class="quickbar2"><a class="btn primary full" href="${primaryHref}">${p.privateAnchor?(privAddr(d)?"🧭 Nawiguj do noclegu":"🧭 Adres z prywatnego planu"):royalDay?"🚢 Royal / bilet":p.primary_label}</a>

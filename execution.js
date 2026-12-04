@@ -1,6 +1,6 @@
 // Local-only execution layer. The canonical itinerary is unchanged.
-export const OFFLINE_CACHE='miami-icon-v0.9.4-r11';
-export const CORE_FILES=['./','./index.html','./styles.css?v=094-r11','./app.js?v=094-r11','./trip-data.js','./execution.js?v=094-r11','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
+export const OFFLINE_CACHE='miami-icon-v0.9.4-r12';
+export const CORE_FILES=['./','./index.html','./styles.css?v=094-r12','./app.js?v=094-r12','./trip-data.js','./execution.js?v=094-r12','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
 const PREFIX='miami:exec:v1:';
 export const dayNumber=d=>Number(d.date.slice(-2));
 const pad=n=>String(n).padStart(2,'0');
@@ -45,7 +45,6 @@ export function deadline(d,phase,clock,allAboard){
   }
   if(n===18){if(phase==='ashore'||phase==='before'){target=915;label='Cel wejścia na statek';isReturn=true;note='Powrót rozpocznij najpóźniej 14:45 lub wcześniej wg Royal.';}else if(phase==='onboard'){target=1100;label='Cel dojścia na Wizard of Oz';note='Najpierw pakowanie i posiłek; show 19:00.';}}
   if(n===20&&phase==='city'){target=870;label='Cel wyjazdu na MIA';note='Terminal 15:30–16:00. Minimum to 3 h przed odlotem, nie cel.';}
-  if(n===20&&phase==='airport'){target=1175;label='Planowany wylot';note='Gate, zamknięcie odprawy i boardingu są wcześniejsze. Sprawdź LOT teraz.';}
   if(target===null)return null;
   if(isReturn){const a=min(allAboard);if(a!==null){target=Math.min(target,Math.max(0,a-30));note+=' All-aboard wpisany ręcznie; wcześniejszy cel obowiązuje.';}else note+=' All-aboard niepotwierdzony — sprawdź w Royal; zegar to tylko cel planu.';}
   return {target,label,note,remaining:target-clock.minute,isReturn};
@@ -66,7 +65,7 @@ export async function inspectOffline(controller,cacheStorage,scope){
    const names=await cacheStorage.keys();if(!names.includes(OFFLINE_CACHE))return {ready:false,reason:'Cache tej wersji nie istnieje.'};
    const c=await cacheStorage.open(OFFLINE_CACHE);const matches=await Promise.all(CORE_FILES.map(f=>c.match(new URL(f,scope).href)));
    const missing=CORE_FILES.filter((_,i)=>!matches[i]?.ok);if(missing.length)return {ready:false,reason:`Brakuje ${missing.length} zasobów. Otwórz aplikację online.`};
-   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==11)return {ready:false,reason:'Niezgodna wersja w cache.'};
+   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==12)return {ready:false,reason:'Niezgodna wersja w cache.'};
    const active=await new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve(null);},1500);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};try{controller.postMessage({type:'OFFLINE_STATUS'},[channel.port2]);}catch(e){clearTimeout(timer);channel.port1.close();resolve(null);}});
    if(active?.cache!==OFFLINE_CACHE)return {ready:false,reason:'Inny lub niepotwierdzony aktywny service worker.'};
    return {ready:true,reason:`Cache tej wersji: ${CORE_FILES.length}/${CORE_FILES.length} zasobów. Wykonaj próbę w trybie samolotowym.`};
