@@ -1,14 +1,14 @@
 // Versioned shell: install or repair only byte-verified assets from this release.
-const CACHE='miami-icon-v0.9.4-r3';
+const CACHE='miami-icon-v0.9.4-r6';
 const HASHES={
-  "./": "08a263aed54f8965d92e2574e06e6caa3afd010304b13b3d9040f6c1ade270fb",
-  "./index.html": "08a263aed54f8965d92e2574e06e6caa3afd010304b13b3d9040f6c1ade270fb",
-  "./styles.css?v=094-r3": "8de475927d9a24d05d05d49e8c3615540423a7d86087441d166900ea18f7bb6b",
-  "./app.js?v=094-r3": "e6a454078902168da3b40e2ac1db7d5eb4e10fb8bf7dfb259f745b3aad170849",
+  "./": "5d43cfdf2a2bb1a66a1c90124d93aeff929f550d5d7fc6332778f57e3d6351eb",
+  "./index.html": "5d43cfdf2a2bb1a66a1c90124d93aeff929f550d5d7fc6332778f57e3d6351eb",
+  "./styles.css?v=094-r6": "fe42e02692c09314d44af23d6de9d14c26c39f6ee166057aac64c3da88f6086a",
+  "./app.js?v=094-r6": "23cbd811d2215e642caff2fe584a9ddf316848c2d112a0fca459bde7f6a0e2d7",
   "./trip-data.js": "381cb5f5ceec0185a2ad5f928230a8bec7d9c2ddcdb6e9614fa3aa837f5a5b3c",
-  "./execution.js?v=094-r3": "0bea92d452e426a30cbebe781409b25562e3be2fb70f4e2ce20ccf2ce7b51886",
+  "./execution.js?v=094-r6": "8ffc06ece5dd8757df9a4e49ca0c2ec234887d2299898f2aaccd7de5f3d7ffbb",
   "./manifest.webmanifest": "1109f246974eb2fc5032d395749929a69541dc0b69822bda3b7d9de7d89aac3e",
-  "./version.json": "198f47f69de06ef5109c8bf34362ab2df5fce25902335ccda02bbea642b69b7c",
+  "./version.json": "56382580fd8a9cdc5869f84a645a1a39e80e1adcd49eb12850a548588bbcc453",
   "./icon-192.png": "0595b892146afc179f19813d8f51cf0fe376612b9fceb013e7f67bcbf22b86c2",
   "./icon-512.png": "4cd93edbe5a23a3eee352a202c0d5066e67738d4b3a0c2ee36c718a0461c8628",
   "./offline.html": "4a9229d1c1a6f330422bb587d3d00a4039dc521b98193352e77e947ca9fdf650"
