@@ -55,12 +55,36 @@ if bad_route in data+index:
 if good_route not in data+index or "kierunku Palmetto" not in data+index:
     errors.append("Dec20 transit backup must state Green Line northbound toward Palmetto to Earlington Heights.")
 
-for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r1\""):
+for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r2\""):
     if token not in index:
         errors.append(f"Modern UI hook missing: {token}")
 for token in ("updateViaCache:'none'","window.navigation","document.startViewTransition","navigator.wakeLock","renderDayDetail"):
     if token not in app:
         errors.append(f"Modern behavior missing: {token}")
+
+
+# Service worker integrity: HASHES must match the files on disk and CORE_FILES, or offline install fails.
+import hashlib, shutil, subprocess
+sw_text=(ROOT/"service-worker.js").read_text(encoding="utf-8")
+sw_hashes=dict(re.findall(r'"(\./[^"]*)": "([0-9a-f]{64})"',sw_text))
+for key,h in sw_hashes.items():
+    name=key.split("?")[0]; name="index.html" if name=="./" else name[2:]
+    f=ROOT/name
+    if not f.exists(): errors.append(f"service-worker HASHES lists missing file: {key}")
+    elif hashlib.sha256(f.read_bytes()).hexdigest()!=h:
+        errors.append(f"service-worker HASH stale for {key}: run python3 scripts/update-hashes.py")
+exec_js=(ROOT/"execution.js").read_text(encoding="utf-8")
+m=re.search(r"CORE_FILES=\[(.*?)\]",exec_js)
+if m and set(re.findall(r"'([^']+)'",m.group(1)))!=set(sw_hashes): errors.append("CORE_FILES in execution.js differs from service-worker HASHES")
+cache_m=re.search(r"const CACHE='([^']+)'",sw_text)
+if cache_m and f"v{version.get('version')}-r{version.get('build')}" not in cache_m.group(1): errors.append("service-worker CACHE name does not match version.json version/build")
+for key in sw_hashes:
+    if "?v=" in key and key.split("?v=")[1] not in index: warnings.append(f"cache-busting query of {key} not referenced in index.html")
+if shutil.which("node"):
+    for t in sorted((ROOT/"scripts").glob("test-*.mjs")):
+        r=subprocess.run(["node",str(t)],capture_output=True,text=True)
+        if r.returncode!=0: errors.append(f"{t.name} failed: {(r.stdout+r.stderr).strip()[-300:]}")
+else: warnings.append("node not found: test-*.mjs skipped")
 
 secret_patterns={
     "Google API key":r"AIza[0-9A-Za-z\-_]{30,}",

@@ -1,4 +1,4 @@
-# Miami + Icon 2026 — PWA v0.9.4 build 1 (wydanie testowe)
+# Miami + Icon 2026 — PWA v0.9.4 build 2 (wydanie testowe)
 
 **Wydanie testowe na głównej gałęzi za zgodą właściciela; test fizycznego telefonu pozostaje otwarty.** Baza: wydanie v0.9.3 build 2, commit `33f44da2d9b99903c83a8411c9a41ae60ca2762f`, GitHub Pages run `47306957388`, artifact `15826288083`.
 

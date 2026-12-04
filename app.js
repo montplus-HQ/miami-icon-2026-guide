@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r1';
+import { setupExecution, makeStorage } from './execution.js?v=094-r2';
 const APP_VERSION='0.9.4';
-const APP_BUILD=1;
+const APP_BUILD=2;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -133,7 +133,7 @@ function renderDayDetail(idx){
   ${operationalHtml(d)}
   <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
-  <section class="card live"><div class="kicker">🔴 LIVE</div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
+  <section class="card live"><div class="kicker">🔴 LIVE</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
   ${alertHtml(d)}
   <section class="card hard"><div class="kicker">PLAN B / TRIGGER</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
 }
@@ -243,14 +243,25 @@ function updateWakeButton(){
 function setupWakeLock(){
   const b=$('#wakeBtn');if('wakeLock' in navigator){b.hidden=false;b.addEventListener('click',toggleWakeLock);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeLockWanted&&!wakeLock) requestWakeLock();});}
 }
-function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;if(navigator.onLine){b.textContent='● ONLINE';b.classList.remove('offline');}else{b.textContent='● OFFLINE';b.classList.add('offline');}}
+let netOk=navigator.onLine,lastNetOk=navigator.onLine?Date.now():0,netTimer=0;
+function fmtTime(t){return t?new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'brak';}
+function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;b.textContent=netOk?'● ONLINE':'● OFFLINE';b.classList.toggle('offline',!netOk);b.title=netOk?'':'Ostatnia potwierdzona łączność: '+fmtTime(lastNetOk);
+  document.documentElement.classList.toggle('net-down',!netOk);
+  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki LIVE nie otworzą się — użyj zapisanego planu.'));}
+// navigator.onLine is true on ship Wi-Fi without internet, so confirm with a real request.
+async function probeNetwork(){
+  let ok=false;
+  if(navigator.onLine){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch('./version.json?probe='+Date.now(),{cache:'no-store',signal:c.signal});ok=r.ok;}catch(e){ok=false;}clearTimeout(t);}
+  const was=netOk;netOk=ok;if(ok)lastNetOk=Date.now();updateNetworkBadge();if(ok&&!was)checkGuideVersion();return ok;
+}
 function versionParts(v){return String(v).split('.').map(x=>parseInt(x,10)||0);}
 function isNewerVersion(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x>y)return true;if(x<y)return false;}return false;}
 async function checkGuideVersion(){
   if(swRegistration?.waiting){$('#updateText').textContent='Gotowa aktualizacja aplikacji. Odśwież teraz.';$('#updateBanner').classList.add('show');}
-  if(!navigator.onLine)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&(isNewerVersion(v.version,APP_VERSION)||(v.version===APP_VERSION&&Number(v.build||0)>APP_BUILD))){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
+  if(!netOk)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&(isNewerVersion(v.version,APP_VERSION)||(v.version===APP_VERSION&&Number(v.build||0)>APP_BUILD))){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
 }
-async function applyUpdate(){try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
+let updateRequested=false;
+async function applyUpdate(){updateRequested=true;try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
 function setupInstall(){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;$('#installBox').style.display='block';});
   $('#installBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('#installBox').style.display='none';});
@@ -258,7 +269,7 @@ function setupInstall(){
 }
 async function setupServiceWorker(){
   if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
-  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)checkGuideVersion();});});await swRegistration.update();checkGuideVersion();}catch(e){}
+  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested)location.reload();});swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)checkGuideVersion();});});await swRegistration.update();checkGuideVersion();}catch(e){}
 }
 function setupEvents(){
   document.addEventListener('click',e=>{
@@ -275,13 +286,13 @@ function setupEvents(){
   $('#replanBtn').addEventListener('click',replan);$('#planbNav').addEventListener('click',()=>openPlanBSheet(selectedIndex,true));$('#closePlanB').addEventListener('click',()=>closePlanBSheet(true));
   $('#planbDialog').addEventListener('close',()=>{if(suppressDialogNavigation){suppressDialogNavigation=false;return;}if(selectedView==='planb')navigateApp(selectedIndex,'today',{replace:true});});
   $('#applyUpdateBtn').addEventListener('click',applyUpdate);$('#dismissUpdateBtn').addEventListener('click',()=>$('#updateBanner').classList.remove('show'));
-  window.addEventListener('online',()=>{updateNetworkBadge();checkGuideVersion();});window.addEventListener('offline',updateNetworkBadge);
+  window.addEventListener('online',probeNetwork);window.addEventListener('offline',()=>{netOk=false;updateNetworkBadge();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')probeNetwork();});clearInterval(netTimer);netTimer=setInterval(probeNetwork,60000);
 }
 function init(){
   fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
   execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;replan();}});
   const state=readUrlState(),normalized=stateHref(state.idx,state.view);
   if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);
-  applyState(state.idx,state.view,{scroll:false});setupServiceWorker();checkGuideVersion();
+  applyState(state.idx,state.view,{scroll:false});setupServiceWorker();probeNetwork();
 }
 init();
