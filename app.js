@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r4';
+import { setupExecution, makeStorage } from './execution.js?v=094-r5';
 const APP_VERSION='0.9.4';
-const APP_BUILD=4;
+const APP_BUILD=5;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -75,7 +75,7 @@ function operationalHtml(d){
   const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor,p.primary));
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return,p.primary==='transit'?'transit':'driving'));
   return `<section class="card"><div class="kicker">🧭 WYKONANIE</div><h2>Najkrótsza droga do działania</h2>
-    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 LIVE</a></div>
+    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 Na żywo</a></div>
     <div class="pillrow">${p.pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="routebox">${p.offline.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="small">${s}</div></div>`).join('')}</div>
     ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</section>`;
@@ -103,7 +103,7 @@ function toggleAlert(id){
 function alertHtml(d){
   const list=decisionAlerts[d.date]||[]; if(!list.length) return '';
   return `<section class="card"><div class="kicker">⚠️ ALERTY DECYZYJNE</div><h2>${list.length} rzecz do sprawdzenia</h2>
-  ${list.map(a=>{const checked=isAlertChecked(a.id);return `<div class="alertbox ${checked?'checked':''}"><div class="alerthead"><div><span class="badge ${a.level==='red'?'red':''}">${a.level==='red'?'HARD':'LIVE CHECK'}</span><div class="alerttitle" style="margin-top:7px">${a.title}</div></div><button class="checkbtn" data-alert-id="${a.id}">${checked?'↩ Przywróć':'✓ Sprawdzone'}</button></div><div class="small" style="margin-top:8px">${a.text}<br><b>${a.action}</b></div><div class="row"><a class="btn green" href="${a.url}">🔎 ${a.source}</a></div></div>`;}).join('')}</section>`;
+  ${list.map(a=>{const checked=isAlertChecked(a.id);return `<div class="alertbox ${checked?'checked':''}"><div class="alerthead"><div><span class="badge ${a.level==='red'?'red':''}">${a.level==='red'?'NIEPRZEKRACZALNE':'SPRAWDŹ NA ŻYWO'}</span><div class="alerttitle" style="margin-top:7px">${a.title}</div></div><button class="checkbtn" data-alert-id="${a.id}">${checked?'↩ Przywróć':'✓ Sprawdzone'}</button></div><div class="small" style="margin-top:8px">${a.text}<br><b>${a.action}</b></div><div class="row"><a class="btn green" href="${a.url}">🔎 ${a.source}</a></div></div>`;}).join('')}</section>`;
 }
 function renderDayGrid(){
   $('#daygrid').innerHTML=trip.map((d,i)=>`<a class="daylink ${i===selectedIndex?'active':''}" data-day-index="${i}" data-app-view="day" href="${stateHref(i,'day')}"><b>${d.label}</b><span>${d.title}</span></a>`).join('');
@@ -125,7 +125,7 @@ function guideHtml(d){
 }
 function localEventsHtml(d){
   const g=localEvents[d.date]; if(!g) return '';
-  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">Pewność: ${e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja, nie wydarzenie</span>':''}${e.kind==='curio'?'<span class="badge red">ciekawostka, poza planem</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
+  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">${e.conf==='Wysoka'?'✓ Potwierdzone':'Niepewne: '+e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja</span>':''}${e.kind==='curio'?'<span class="badge red">tylko ciekawostka</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
   return `<section class="card"><div class="kicker">🎟 WYDARZENIA LOKALNE</div><h2>${g.items.length?'Propozycje na dziś ('+g.items.length+')':'Brak wydarzeń na ten dzień'}</h2><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></section>`;
 }
 function renderDayDetail(idx){
@@ -133,15 +133,15 @@ function renderDayDetail(idx){
   const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
   const maps=d.maps.map(m=>`<a class="btn primary" href="${mapsUrl(m[1],m[2])}">🗺 ${m[0]}</a>`).join('');
   host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
-  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
+  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (plan, nie dane na żywo)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${guideHtml(d)}
   ${localEventsHtml(d)}
   ${operationalHtml(d)}
-  <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
+  <section class="card"><div class="kicker">PLAN DNIA (stan na 04.12)</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
-  <section class="card live"><div class="kicker">🔴 LIVE</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
+  <section class="card live"><div class="kicker">🔴 NA ŻYWO</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
   ${alertHtml(d)}
-  <section class="card hard"><div class="kicker">PLAN B / TRIGGER</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
+  <section class="card hard"><div class="kicker">PLAN B</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
 }
 function fillSelectors(){
   const options=trip.map((d,i)=>`<option value="${i}">${d.label} — ${d.title}</option>`).join('');
@@ -155,11 +155,11 @@ function renderTodayCompact(idx){
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving')));
   const foods=d.food.slice(0,2).map(f=>`${f[0]} • ${f[1]}`).join(' / ');
   $('#todayTitle').textContent=d.label+' — '+d.title; $('#previewDay').value=idx; $('#planbDay').value=idx;
-  $('#todayBody').innerHTML=`<div class="today-card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><strong>${d.now}</strong><div class="small">Następnie: ${d.next}</div></div>
+  $('#todayBody').innerHTML=`<div class="today-card"><div class="kicker">KOLEJNOŚĆ DNIA (plan, nie dane na żywo)</div><strong>${d.now}</strong><div class="small">Następnie: ${d.next}</div></div>
   <div class="today-card"><div class="kicker">NAWIGACJA</div><div class="today-actions"><a class="btn primary" href="${primaryHref}">${p.privateAnchor?"🧭 Adres z prywatnego planu":royalDay?"🚢 Royal / bilet":p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a></div></div>
   <div class="today-card"><div class="kicker">JEDZENIE</div><strong>${foods||'Included / elastycznie'}</strong><div class="small">Pełne A/B są w karcie dnia.</div></div>
-  <div class="today-card"><div class="kicker">LIVE</div><strong>${alertCount?'⚠️ '+alertCount+' check do wykonania':'✅ Brak otwartych checków'}</strong><div class="today-actions"><a class="btn green" data-app-view="live" href="${stateHref(idx,'live')}">🔴 LIVE Center</a><a class="btn" data-app-view="day" href="${stateHref(idx,'day')}">Pełny dzień</a></div></div>
-  <div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">HARD / RETURN</div><strong>${d.hard}</strong></div></div>`;
+  <div class="today-card"><div class="kicker">NA ŻYWO</div><strong>${alertCount?'⚠️ '+alertCount+' check do wykonania':'✅ Brak otwartych checków'}</strong><div class="today-actions"><a class="btn green" data-app-view="live" href="${stateHref(idx,'live')}">🔴 Na żywo</a><a class="btn" data-app-view="day" href="${stateHref(idx,'day')}">Pełny dzień</a></div></div>
+  <div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">NIEPRZEKRACZALNE</div><strong>${d.hard}</strong></div></div>`;
 }
 function syncNav(){document.querySelectorAll('[data-app-view]').forEach(el=>el.classList.toggle('active',el.dataset.appView===selectedView));}
 function scrollForView(view){
@@ -253,7 +253,7 @@ let netOk=navigator.onLine,lastNetOk=navigator.onLine?Date.now():0,netTimer=0;
 function fmtTime(t){return t?new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'brak';}
 function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;b.textContent=netOk?'● ONLINE':'● OFFLINE';b.classList.toggle('offline',!netOk);b.title=netOk?'':'Ostatnia potwierdzona łączność: '+fmtTime(lastNetOk);
   document.documentElement.classList.toggle('net-down',!netOk);
-  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki LIVE nie otworzą się — użyj zapisanego planu.'));}
+  document.documentElement.style.setProperty('--netmsg',JSON.stringify('⚠️ Brak internetu (ostatnia łączność: '+fmtTime(lastNetOk)+'). Linki „Na żywo” nie otworzą się — użyj zapisanego planu.'));}
 // navigator.onLine is true on ship Wi-Fi without internet, so confirm with a real request.
 async function probeNetwork(){
   let ok=false;
