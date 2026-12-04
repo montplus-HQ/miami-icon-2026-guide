@@ -1,6 +1,6 @@
 // Local-only execution layer. The canonical itinerary is unchanged.
-export const OFFLINE_CACHE='miami-icon-v0.9.4-r3';
-export const CORE_FILES=['./','./index.html','./styles.css?v=094-r3','./app.js?v=094-r3','./trip-data.js','./execution.js?v=094-r3','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
+export const OFFLINE_CACHE='miami-icon-v0.9.4-r5';
+export const CORE_FILES=['./','./index.html','./styles.css?v=094-r5','./app.js?v=094-r5','./trip-data.js','./execution.js?v=094-r5','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
 const PREFIX='miami:exec:v1:';
 export const dayNumber=d=>Number(d.date.slice(-2));
 const pad=n=>String(n).padStart(2,'0');
@@ -66,7 +66,7 @@ export async function inspectOffline(controller,cacheStorage,scope){
    const names=await cacheStorage.keys();if(!names.includes(OFFLINE_CACHE))return {ready:false,reason:'Cache tej wersji nie istnieje.'};
    const c=await cacheStorage.open(OFFLINE_CACHE);const matches=await Promise.all(CORE_FILES.map(f=>c.match(new URL(f,scope).href)));
    const missing=CORE_FILES.filter((_,i)=>!matches[i]?.ok);if(missing.length)return {ready:false,reason:`Brakuje ${missing.length} zasobów. Otwórz aplikację online.`};
-   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==3)return {ready:false,reason:'Niezgodna wersja w cache.'};
+   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==5)return {ready:false,reason:'Niezgodna wersja w cache.'};
    const active=await new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve(null);},1500);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};try{controller.postMessage({type:'OFFLINE_STATUS'},[channel.port2]);}catch(e){clearTimeout(timer);channel.port1.close();resolve(null);}});
    if(active?.cache!==OFFLINE_CACHE)return {ready:false,reason:'Inny lub niepotwierdzony aktywny service worker.'};
    return {ready:true,reason:`Cache tej wersji: ${CORE_FILES.length}/${CORE_FILES.length} zasobów. Wykonaj próbę w trybie samolotowym.`};

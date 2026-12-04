@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miami+Icon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="styles.css?v=094-r3">
+<link rel="stylesheet" href="styles.css?v=094-r5">
 <title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
@@ -31,27 +31,26 @@
   <section class="hero" id="home">
     <div class="kicker">MIAMI + ICON OF THE SEAS • 9–20 XII 2026 • </div>
     <h1>Mobile Guide</h1>
-    <div class="muted">OFFLINE plan + szybkie linki LIVE. Bez mikrostopów, bez przeładowania.</div>
-    <div class="status">● WORKING PLAN V0.9.4 • KANDYDAT TESTOWY / ASYSTENT WYKONAWCZY</div>
+    <div class="muted">Plan działa bez internetu. Linki „Na żywo” wymagają połączenia.</div>
   </section>
 
   <section class="card">
-    <div class="kicker">📌 BASELINE TRANSPORTOWY</div>
+    <div class="kicker">📌 ZASADY TRANSPORTU</div>
     <div class="small">
-      <b>Miami:</b> transport publiczny + chodzenie są podstawą planu; Uber / transfer prywatny jest fallbackiem, gdy przejazd drogowy ma sens.<br>
+      <b>Miami:</b> transport publiczny + chodzenie są podstawą planu; Uber lub transfer prywatny to wariant zapasowy, gdy przejazd samochodem ma sens.<br>
       <b>9 XII:</b> baza Wynwood; adres prywatnie, transfer lub transit LIVE.<br>
-      <b>20 XII:</b> wyjazd 14:30, terminal MIA 15:30–16:00, lot wg dokumentów (terminal min. 3 h przed odlotem). Transit backup: Government Center → Green Line northbound w kierunku Palmetto → Earlington Heights → Orange Line Airport Shuttle → MIA Mover → terminal.<br>
+      <b>20 XII:</b> wyjazd 14:30, terminal MIA 15:30–16:00, lot wg dokumentów (terminal min. 3 h przed odlotem). Zapasowa trasa transportem publicznym: Government Center → Green Line northbound w kierunku Palmetto → Earlington Heights → Orange Line Airport Shuttle → MIA Mover → terminal.<br>
       <b>Metromover:</b> darmowy downtown connector; status i realne czasy sprawdzamy LIVE.
     </div>
   </section>
 
   <section class="card">
-    <div class="kicker">✅ PRZED WYJAZDEM — OPEN ITEMS</div>
+    <div class="kicker">✅ PRZED WYJAZDEM — DO SPRAWDZENIA</div>
     <ul class="core">
       <li><b>Hotele:</b> Wynwood 9–12 XII (dokładny adres prywatnie), hotel w Downtown 19–20 XII potwierdzony (adres prywatnie). G20 10–16 XII: sprawdź LIVE, 12 XII wcześniejszy transfer.</li>
       <li><b>Miami transport:</b> publiczny transport jako baza; Uber / transfer prywatny tylko gdy potrzebny i dostępny.</li>
-      <li><b>Dining:</b> preferencja Early 17:00 + waitlista Late (MY TIME), nie potwierdzony przydział. Posiłek included jako fallback. Nie traktujemy wcześniejszego Late 19:30 jako aktualnego stanu.</li>
-      <li><b>Port excursions:</b> Royal SHOREX są zarezerwowane w Costa Maya, Roatán i Cozumel. Zbiórki wg biletu; godziny wg czasu statku.</li>
+      <li><b>Kolacje na statku:</b> preferencja Early 17:00 + waitlista Late (MY TIME), nie potwierdzony przydział. Posiłek w cenie rejsu jako wariant zapasowy. Nie traktujemy wcześniejszego Late 19:30 jako aktualnego stanu.</li>
+      <li><b>Wycieczki w portach:</b> wycieczki Royal są zarezerwowane w Costa Maya, Roatán i Cozumel. Zbiórki wg biletu; godziny wg czasu statku.</li>
     </ul>
   </section>
 
@@ -64,7 +63,7 @@
       <button class="btn" id="wakeBtn" type="button" hidden aria-pressed="false">☀️ Ekran aktywny: wył.</button>
     </div>
     <section class="exec-panel" aria-labelledby="execHeading">
-      <div class="kicker">ASYSTENT WYKONAWCZY • 0.9.4</div>
+      <div class="kicker">TERAZ</div>
       <h2 id="execHeading">Czas, etap i następna czynność</h2>
       <label for="execPhase">Rzeczywisty etap dnia (wybierz ręcznie)</label>
       <select id="execPhase"></select>
@@ -108,15 +107,15 @@
   </section>
 
   <section class="card" id="live-center">
-    <div class="kicker">🔴 LIVE CENTER</div>
+    <div class="kicker">🔴 NA ŻYWO</div>
     <div class="netnote"></div>
     <h2>Tylko źródła, które mogą zmienić następny ruch</h2>
     <p class="small">Nie kopiujemy całych feedów. Oficjalne źródła mają pierwszeństwo przed zapisanym planem. Dla transportu Google Maps jest planerem, a Miami-Dade / trolley tracker źródłem statusu.</p>
     <div class="livecenter">
       <a class="btn green" href="https://www.miamidade.gov/global/transportation/home.page">🚋 Miami-Dade Rider Alerts</a>
-      <a class="btn green" href="https://www.miami.gov/Transportation-Roadways/Trolley-Information/View-Trolley-Tracker">🚎 Miami Trolley LIVE</a>
+      <a class="btn green" href="https://www.miami.gov/Transportation-Roadways/Trolley-Information/View-Trolley-Tracker">🚎 Trolley Miami na żywo</a>
       <a class="btn green" href="https://www.miamibeachfl.gov/trolleytracker/">🏖 Miami Beach Trolley</a>
-      <a class="btn green" href="https://www.miami-airport.com/">✈️ MIA notices</a>
+      <a class="btn green" href="https://www.miami-airport.com/">✈️ MIA komunikaty</a>
       <a class="btn green" href="https://www.miamidade.gov/portmiami/cruise-terminals.page">⚓ PortMiami terminals</a>
       <a class="btn green" href="https://www.royalcaribbean.com/booked">🚢 Royal booked / App</a>
     </div>
@@ -140,12 +139,14 @@
   <main id="dayDetail" class="day-detail view-fade" aria-live="polite"></main>
 </div>
 
+<footer class="small about">O wersji: przewodnik 0.9.4, wydanie testowe (plan roboczy). Dane planu: audyt z 04.12.</footer>
+
 <dialog id="planbDialog" class="sheet" aria-labelledby="planbTitle">
   <div class="sheet-inner">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-head">
       <div>
-        <div class="kicker">⚠️ PLAN B / TRIGGER</div>
+        <div class="kicker">⚠️ PLAN B</div>
         <h2 id="planbTitle">PLAN SIĘ ZMIENIŁ</h2>
       </div>
       <button class="sheet-close" id="closePlanB" type="button" aria-label="Zamknij Plan B">×</button>
@@ -181,12 +182,12 @@
 <nav class="bottom" aria-label="Główna nawigacja">
   <div class="bottomin">
     <a class="nav" data-app-view="today" href="?view=today">🏠<br>DZIŚ</a>
-    <a class="nav" data-app-view="live" href="?view=live">🔴<br>LIVE</a>
+    <a class="nav" data-app-view="live" href="?view=live">🔴<br>NA ŻYWO</a>
     <a class="nav" href="https://www.google.com/maps/search/?api=1&query=Miami%20FL">🗺<br>MAPY</a>
     <button class="nav" id="planbNav" type="button">⚠️<br>PLAN B</button>
   </div>
 </nav>
 
-<script type="module" src="app.js?v=094-r3"></script>
+<script type="module" src="app.js?v=094-r5"></script>
 </body>
 </html>
