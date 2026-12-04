@@ -44,7 +44,7 @@ for day in range(9,21):
     if date not in data:
         errors.append(f"Trip day missing from trip-data.js: {date}")
 
-for token in ("TRYB DZISIAJ","LIVE CENTER","PLAN B","HARD / RETURN","PLAN SIĘ ZMIENIŁ"):
+for token in ("TRYB DZISIAJ","NA ŻYWO","PLAN B","NIEPRZEKRACZALNE","PLAN SIĘ ZMIENIŁ"):
     if token not in index+app:
         errors.append(f"Required UI layer missing: {token}")
 
@@ -55,7 +55,7 @@ if bad_route in data+index:
 if good_route not in data+index or "kierunku Palmetto" not in data+index:
     errors.append("Dec20 transit backup must state Green Line northbound toward Palmetto to Earlington Heights.")
 
-for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r4\""):
+for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r5\""):
     if token not in index:
         errors.append(f"Modern UI hook missing: {token}")
 if "typeof (await r.json()).version==='string'" not in app: errors.append("Connectivity probe must validate version.json payload (captive portal 200 pages)")
