@@ -20,9 +20,12 @@ h1{font-size:26px;margin:0 0 5px} h2{font-size:19px;margin:0 0 10px} h3{font-siz
 .hard{border-left:4px solid var(--red)} .live{border-left:4px solid var(--green)}
 details{background:#0f1928;border:1px solid var(--line);border-radius:14px;padding:2px 12px 10px;margin-top:10px} summary{font-weight:800;cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:16px}
 .bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(7,12,20,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-.bottomin{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px} .nav{text-decoration:none;color:white;text-align:center;background:#142033;border:0;border-radius:12px;padding:8px 3px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;min-height:56px}
+.bottomin{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .nav{text-decoration:none;color:white;text-align:center;background:#142033;border:0;border-radius:12px;padding:8px 3px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;min-height:56px}
 .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
 .nav.active{outline:2px solid #4da3ff;background:#183053}
+.nav .ni{display:block;font-size:20px;line-height:1.1}
+.nav.pb{background:#f2b84b;color:#1a1300}
+.nav.pb.active{background:#f2b84b}
 select{width:100%;background:#0e1725;color:white;border:1px solid #324761;border-radius:12px;padding:12px;font-size:16px;min-height:48px;margin-top:6px}
 .result{background:#10261d;border:1px solid #1f6c45;border-radius:14px;padding:12px;margin-top:12px}
 .result h3{margin:0 0 6px}.result .planbline{margin-top:8px}.result .planbactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -103,3 +106,43 @@ button,a,select{touch-action:manipulation}
 .netnote{display:none;margin:8px 0;padding:8px 10px;border-radius:10px;background:#3a2710;color:#ffd89a;border:1px solid #765c12;font-size:14px;font-weight:700}
 .netnote::before{content:var(--netmsg)}
 html.net-down .netnote{display:block}
+
+
+/* v0.9.4 build 6 — UI-3: ekran Dziś, nawigacja 5 pozycji, widoki */
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body[data-view=today] :is(.v-live,.v-day,.v-more),body[data-view=day] :is(.v-today,.v-live,.v-more),body[data-view=live] :is(.v-today,.v-day,.v-more),body[data-view=more] :is(.v-today,.v-day,.v-live){display:none!important}
+.daybar{display:flex;align-items:center;gap:8px}
+.daytitle{flex:1;min-width:0}.daytitle h2{margin:2px 0 0;font-size:19px;line-height:1.25}
+.arrow{flex:0 0 52px;height:52px;border-radius:14px;border:1px solid #35506f;background:#1c2b41;color:#fff;font-size:26px;font-weight:800;cursor:pointer;font-family:inherit}
+.arrow:disabled{opacity:.35;cursor:not-allowed}
+.now-card{margin-top:12px}
+.nowtext{font-size:22px;font-weight:800;line-height:1.25;margin:4px 0!important}
+.exec-deadline{font-size:17px!important}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:10px 14px;border-radius:999px;border:1px solid #35506f;background:#101a29;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-checked=true]{background:#183b6b;border-color:#4da3ff;outline:2px solid #4da3ff}
+.quickbar2{display:grid;gap:10px}.quickbar2 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.quickbar2 .two{grid-template-columns:1fr}}
+.checklist{padding-left:0;list-style:none}.checklist .exec-step{margin-left:0!important}
+.fold{background:#101a29;margin-top:0}
+.foldlink{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 14px;background:#101a29;border:1px solid #2a3c55;border-radius:14px;color:#fff;text-decoration:none;font-weight:800;font-size:16px}
+.foldlink i{font-style:normal;color:var(--muted)}
+.daystrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.daychip{flex:0 0 58px;min-height:60px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:#142033;border:1px solid var(--line);border-radius:14px}
+.daychip b{font-size:19px;line-height:1.1}.daychip span{font-size:13px;color:var(--muted);text-transform:uppercase}
+.daychip.active{background:#183b6b;border-color:#4da3ff;outline:2px solid #4da3ff}
+.bottom{padding-left:6px;padding-right:6px}
+
+.chips .chip{flex:1 1 calc(50% - 8px);text-align:center;display:flex;align-items:center;justify-content:center}
+.exec-bare{padding:0;border:0;background:none;margin:0}
+#execShip,#execAllAboard{padding:14px;border:1px solid #2a3c55;border-radius:16px;background:#101a29}
+.phase-card{margin-top:10px}
+.now-card{margin-top:10px}
+
+#todayCard{background:none;border:0;padding:0;margin:0}
+.nowtext{font-size:20px!important}
+.daytitle h2{font-size:18px}
+.timing{margin:0;background:#0e1725}
+.timing .exec-timing{border:0;padding:0}
+.timing[data-state=active]{border-color:#765c12}
+.timing[data-state=active] summary{display:none}

@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 5: UI-2 — prostszy język (bez żargonu), wersja przeniesiona na dół",
+  "note": "Build 6: UI-3 — ekran Dziś jako tablica „Teraz”, nawigacja 5 pozycji, widok Więcej",
   "min_schema": 2,
-  "build": 5
+  "build": 6
 }

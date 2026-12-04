@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miami+Icon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="styles.css?v=094-r5">
+<link rel="stylesheet" href="styles.css?v=094-r6">
 <title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
@@ -28,12 +28,99 @@
 </div>
 
 <div class="wrap">
-  <section class="hero" id="home">
-    <div class="kicker">MIAMI + ICON OF THE SEAS • 9–20 XII 2026 • </div>
-    <h1>Mobile Guide</h1>
-    <div class="muted">Plan działa bez internetu. Linki „Na żywo” wymagają połączenia.</div>
+  <section class="card v-today" id="todayCard">
+    <div class="daybar">
+      <button type="button" class="arrow" id="prevDay" aria-label="Poprzedni dzień">‹</button>
+      <div class="daytitle"><div class="kicker">⭐ TRYB DZISIAJ</div><h2 id="todayTitle">Wybierz dzień</h2></div>
+      <button type="button" class="arrow" id="nextDay" aria-label="Następny dzień">›</button>
+    </div>
+    <select id="previewDay" class="dayselect sr-only" aria-label="Wybierz dzień podróży"></select>
+    <section class="exec-panel now-card" aria-labelledby="execHeading">
+      <div class="kicker" id="execHeading">TERAZ</div>
+      <p id="execNext" class="nowtext"></p>
+      <p id="execProgress" class="small"></p>
+      <details class="timing" id="timingBox">
+        <summary>Zegar i terminy</summary>
+        <div class="exec-timing">
+          <strong id="execDeadline" class="exec-deadline"></strong>
+          <p id="execDeadlineNote" class="small"></p>
+          <p id="execClock" class="small"></p>
+        </div>
+      </details>
+    </section>
+    <div id="todayActions" class="today-compact"></div>
+    <section class="exec-panel phase-card" aria-label="Etap dnia">
+      <div class="kicker">GDZIE JESTEŚCIE?</div>
+      <p class="small">Podpowiedź wyżej wynika z planu, nie z Waszej pozycji. Wskaż prawdziwy etap.</p>
+      <div id="phaseChips" class="chips" role="radiogroup" aria-label="Etap dnia"></div>
+      <label for="execPhase" class="sr-only">Rzeczywisty etap dnia (wybierz ręcznie)</label>
+      <select id="execPhase" class="sr-only"></select>
+      <button type="button" class="btn yellow full" id="execPlanB">⚠️ Plan B z wybranym etapem</button>
+    </section>
+    <div id="todayBody" class="today-compact"></div>
+    <div class="exec-panel exec-bare">
+      <div id="execShip" hidden>
+        <label for="shipInput">Aktualna data i godzina statku wg Royal</label>
+        <input id="shipInput" type="datetime-local" autocomplete="off">
+        <button id="shipConfirm" class="btn" type="button">Potwierdź czas statku</button>
+        <p class="small" id="shipFeedback">Nie pobieramy czasu statku z GPS. Potwierdź po zmianie czasu i odświeżeniu.</p>
+      </div>
+      <div id="execAllAboard" hidden>
+        <label for="allAboard">Aktualny all-aboard wg Royal (opcjonalnie, czas statku)</label>
+        <input id="allAboard" type="time" autocomplete="off">
+        <p class="small">Wpis nie jest potwierdzeniem Royal. Wyjazd i zbiórki mogą być wcześniej; w razie wątpliwości wracaj wcześniej.</p>
+      </div>
+    </div>
   </section>
 
+  <section class="card v-live" id="live-center">
+    <div class="kicker">🔴 NA ŻYWO</div>
+    <div class="netnote"></div>
+    <h2>Tylko źródła, które mogą zmienić następny ruch</h2>
+    <p class="small">Nie kopiujemy całych feedów. Oficjalne źródła mają pierwszeństwo przed zapisanym planem. Dla transportu Google Maps jest planerem, a Miami-Dade / trolley tracker źródłem statusu.</p>
+    <div class="livecenter">
+      <a class="btn green" href="https://www.miamidade.gov/global/transportation/home.page">🚋 Miami-Dade Rider Alerts</a>
+      <a class="btn green" href="https://www.miami.gov/Transportation-Roadways/Trolley-Information/View-Trolley-Tracker">🚎 Trolley Miami na żywo</a>
+      <a class="btn green" href="https://www.miamibeachfl.gov/trolleytracker/">🏖 Miami Beach Trolley</a>
+      <a class="btn green" href="https://www.miami-airport.com/">✈️ MIA komunikaty</a>
+      <a class="btn green" href="https://www.miamidade.gov/portmiami/cruise-terminals.page">⚓ PortMiami terminals</a>
+      <a class="btn green" href="https://www.royalcaribbean.com/booked">🚢 Royal booked / App</a>
+    </div>
+  </section>
+
+  <section class="v-day" id="dayView">
+    <section class="card">
+      <div class="kicker">DNI PODRÓŻY</div>
+      <div class="daystrip" id="daygrid" role="navigation" aria-label="Wybór dnia"></div>
+    </section>
+    <main id="dayDetail" class="day-detail view-fade" aria-live="polite"></main>
+  </section>
+
+  <section class="v-more" id="moreView">
+    <section class="card exec-panel" id="moreSettings">
+      <div class="kicker">⋯ WIĘCEJ</div>
+      <h2>Ustawienia i narzędzia</h2>
+      <div class="today-tools">
+        <button class="btn" id="wakeBtn" type="button" hidden aria-pressed="false">☀️ Ekran aktywny: wył.</button>
+      </div>
+      <p class="small" id="storageStatus"></p>
+      <details><summary>GPS na żądanie</summary>
+        <p class="small" id="gpsStatus" aria-live="polite"></p>
+        <div class="row"><button id="gpsRead" type="button" class="btn primary">Odczytaj GPS</button><button id="gpsClear" type="button" class="btn">Usuń pozycję</button><button id="gpsMap" type="button" class="btn" disabled>Pokaż pozycję w Mapach (przekazuje GPS)</button></div>
+        <p class="small">Bez śledzenia w tle, bez historii pozycji i bez automatycznego wysyłania. GPS nie określa czasu dojazdu. Mapy to osobna usługa.</p>
+      </details>
+      <details><summary>Prywatny adres noclegu</summary>
+        <label for="privateAddress">Adres, bez kodów wejścia i numerów rezerwacji</label>
+        <input id="privateAddress" type="text" autocomplete="off" maxlength="300" placeholder="Wpisz sam adres">
+        <div class="row"><button type="button" class="btn" id="privateSave">Zapisz lokalnie</button><button type="button" class="btn" id="privateClear">Usuń</button><button type="button" class="btn" id="privateMap" disabled>Nawiguj (przekazuje adres Mapom)</button></div>
+        <p class="small" id="privateStatus"></p><p class="small">Zapis nie jest szyfrowanym sejfem. Dostęp ma ta przeglądarka i skrypty tej samej domeny. Nie wpisuj danych logowania.</p>
+      </details>
+      <details open><summary>Gotowość offline</summary>
+        <p id="offlineStatus" class="small" aria-live="polite">Nie sprawdzono.</p>
+        <div class="row"><button type="button" class="btn" id="offlineCheck">Sprawdź cache tej wersji</button><button type="button" class="btn" id="offlineRepair">Napraw brakujące zasoby online</button></div>
+        <p class="small">Po instalacji wyłącz internet i otwórz aplikację ponownie. Linki Royal, mapy i czasy dojazdu mogą wymagać internetu. Zapisane mapy i dokumenty trzymaj również poza aplikacją.</p>
+      </details>
+    </section>
   <section class="card">
     <div class="kicker">📌 ZASADY TRANSPORTU</div>
     <div class="small">
@@ -54,73 +141,6 @@
     </ul>
   </section>
 
-  <section class="card view-fade" id="todayCard">
-    <div class="kicker">⭐ TRYB DZISIAJ</div>
-    <h2 id="todayTitle">Wybierz dzień</h2>
-    <div class="small">W podróży wybór ustawi się automatycznie wg daty telefonu. Wybrany dzień jest zapisany w adresie, więc Back/Forward i odświeżenie zachowują kontekst.</div>
-    <select id="previewDay" class="dayselect" aria-label="Wybierz dzień podróży"></select>
-    <div class="today-tools">
-      <button class="btn" id="wakeBtn" type="button" hidden aria-pressed="false">☀️ Ekran aktywny: wył.</button>
-    </div>
-    <section class="exec-panel" aria-labelledby="execHeading">
-      <div class="kicker">TERAZ</div>
-      <h2 id="execHeading">Czas, etap i następna czynność</h2>
-      <label for="execPhase">Rzeczywisty etap dnia (wybierz ręcznie)</label>
-      <select id="execPhase"></select>
-      <div class="exec-timing">
-        <p id="execClock" class="small"></p>
-        <strong id="execDeadline" class="exec-deadline"></strong>
-        <p id="execDeadlineNote" class="small"></p>
-      </div>
-      <div id="execShip" hidden>
-        <label for="shipInput">Aktualna data i godzina statku wg Royal</label>
-        <input id="shipInput" type="datetime-local" autocomplete="off">
-        <button id="shipConfirm" class="btn" type="button">Potwierdź czas statku</button>
-        <p class="small" id="shipFeedback">Nie pobieramy czasu statku z GPS. Potwierdź po zmianie czasu i odświeżeniu.</p>
-      </div>
-      <div id="execAllAboard" hidden>
-        <label for="allAboard">Aktualny all-aboard wg Royal (opcjonalnie, czas statku)</label>
-        <input id="allAboard" type="time" autocomplete="off">
-        <p class="small">Wpis nie jest potwierdzeniem Royal. Wyjazd i zbiórki mogą być wcześniej; w razie wątpliwości wracaj wcześniej.</p>
-      </div>
-      <div class="exec-next"><div class="kicker">POSTĘP</div><p id="execProgress"></p><p id="execNext"></p><p class="small" id="storageStatus"></p>
-        <div class="row"><a class="btn" data-app-view="day" href="#dayDetail">Oznacz punkty dnia</a><button type="button" class="btn yellow" id="execPlanB">Plan B z wybranym etapem</button></div>
-      </div>
-      <details><summary>GPS na żądanie</summary>
-        <p class="small" id="gpsStatus" aria-live="polite"></p>
-        <div class="row"><button id="gpsRead" type="button" class="btn primary">Odczytaj GPS</button><button id="gpsClear" type="button" class="btn">Usuń pozycję</button><button id="gpsMap" type="button" class="btn" disabled>Pokaż pozycję w Mapach (przekazuje GPS)</button></div>
-        <p class="small">Bez śledzenia w tle, bez historii pozycji i bez automatycznego wysyłania. GPS nie określa czasu dojazdu. Mapy to osobna usługa.</p>
-      </details>
-      <details><summary>Prywatny adres noclegu</summary>
-        <label for="privateAddress">Adres, bez kodów wejścia i numerów rezerwacji</label>
-        <input id="privateAddress" type="text" autocomplete="off" maxlength="300" placeholder="Wpisz sam adres">
-        <div class="row"><button type="button" class="btn" id="privateSave">Zapisz lokalnie</button><button type="button" class="btn" id="privateClear">Usuń</button><button type="button" class="btn" id="privateMap" disabled>Nawiguj (przekazuje adres Mapom)</button></div>
-        <p class="small" id="privateStatus"></p><p class="small">Zapis nie jest szyfrowanym sejfem. Dostęp ma ta przeglądarka i skrypty tej samej domeny. Nie wpisuj danych logowania.</p>
-      </details>
-      <details open><summary>Gotowość offline</summary>
-        <p id="offlineStatus" class="small" aria-live="polite">Nie sprawdzono.</p>
-        <div class="row"><button type="button" class="btn" id="offlineCheck">Sprawdź cache tej wersji</button><button type="button" class="btn" id="offlineRepair">Napraw brakujące zasoby online</button></div>
-        <p class="small">Po instalacji wyłącz internet i otwórz aplikację ponownie. Linki Royal, mapy i czasy dojazdu mogą wymagać internetu. Zapisane mapy i dokumenty trzymaj również poza aplikacją.</p>
-      </details>
-    </section>
-    <div id="todayBody" class="today-compact" style="margin-top:12px"></div>
-  </section>
-
-  <section class="card" id="live-center">
-    <div class="kicker">🔴 NA ŻYWO</div>
-    <div class="netnote"></div>
-    <h2>Tylko źródła, które mogą zmienić następny ruch</h2>
-    <p class="small">Nie kopiujemy całych feedów. Oficjalne źródła mają pierwszeństwo przed zapisanym planem. Dla transportu Google Maps jest planerem, a Miami-Dade / trolley tracker źródłem statusu.</p>
-    <div class="livecenter">
-      <a class="btn green" href="https://www.miamidade.gov/global/transportation/home.page">🚋 Miami-Dade Rider Alerts</a>
-      <a class="btn green" href="https://www.miami.gov/Transportation-Roadways/Trolley-Information/View-Trolley-Tracker">🚎 Trolley Miami na żywo</a>
-      <a class="btn green" href="https://www.miamibeachfl.gov/trolleytracker/">🏖 Miami Beach Trolley</a>
-      <a class="btn green" href="https://www.miami-airport.com/">✈️ MIA komunikaty</a>
-      <a class="btn green" href="https://www.miamidade.gov/portmiami/cruise-terminals.page">⚓ PortMiami terminals</a>
-      <a class="btn green" href="https://www.royalcaribbean.com/booked">🚢 Royal booked / App</a>
-    </div>
-  </section>
-
   <section class="installbox" id="installBox">
     <div class="kicker">📲 DODAJ DO EKRANU GŁÓWNEGO</div>
     <h2 style="margin-top:5px">Przewodnik może działać jak aplikacja</h2>
@@ -131,15 +151,9 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="kicker">DNI PODRÓŻY</div>
-    <div class="daygrid" id="daygrid"></div>
+    <footer class="small about">O wersji: przewodnik 0.9.4, wydanie testowe (plan roboczy). Dane planu: audyt z 04.12.</footer>
   </section>
-
-  <main id="dayDetail" class="day-detail view-fade" aria-live="polite"></main>
 </div>
-
-<footer class="small about">O wersji: przewodnik 0.9.4, wydanie testowe (plan roboczy). Dane planu: audyt z 04.12.</footer>
 
 <dialog id="planbDialog" class="sheet" aria-labelledby="planbTitle">
   <div class="sheet-inner">
@@ -181,13 +195,14 @@
 
 <nav class="bottom" aria-label="Główna nawigacja">
   <div class="bottomin">
-    <a class="nav" data-app-view="today" href="?view=today">🏠<br>DZIŚ</a>
-    <a class="nav" data-app-view="live" href="?view=live">🔴<br>NA ŻYWO</a>
-    <a class="nav" href="https://www.google.com/maps/search/?api=1&query=Miami%20FL">🗺<br>MAPY</a>
-    <button class="nav" id="planbNav" type="button">⚠️<br>PLAN B</button>
+    <a class="nav" data-app-view="today" href="?view=today"><span class="ni" aria-hidden="true">🏠</span>Dziś</a>
+    <a class="nav" data-app-view="day" href="?view=day"><span class="ni" aria-hidden="true">📅</span>Dzień</a>
+    <a class="nav" data-app-view="live" href="?view=live"><span class="ni" aria-hidden="true">🔴</span>Na żywo</a>
+    <button class="nav pb" id="planbNav" type="button"><span class="ni" aria-hidden="true">⚠️</span>Plan B</button>
+    <a class="nav" data-app-view="more" href="?view=more"><span class="ni" aria-hidden="true">⋯</span>Więcej</a>
   </div>
 </nav>
 
-<script type="module" src="app.js?v=094-r5"></script>
+<script type="module" src="app.js?v=094-r6"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Local-only execution layer. The canonical itinerary is unchanged.
-export const OFFLINE_CACHE='miami-icon-v0.9.4-r5';
-export const CORE_FILES=['./','./index.html','./styles.css?v=094-r5','./app.js?v=094-r5','./trip-data.js','./execution.js?v=094-r5','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
+export const OFFLINE_CACHE='miami-icon-v0.9.4-r6';
+export const CORE_FILES=['./','./index.html','./styles.css?v=094-r6','./app.js?v=094-r6','./trip-data.js','./execution.js?v=094-r6','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./offline.html'];
 const PREFIX='miami:exec:v1:';
 export const dayNumber=d=>Number(d.date.slice(-2));
 const pad=n=>String(n).padStart(2,'0');
@@ -66,7 +66,7 @@ export async function inspectOffline(controller,cacheStorage,scope){
    const names=await cacheStorage.keys();if(!names.includes(OFFLINE_CACHE))return {ready:false,reason:'Cache tej wersji nie istnieje.'};
    const c=await cacheStorage.open(OFFLINE_CACHE);const matches=await Promise.all(CORE_FILES.map(f=>c.match(new URL(f,scope).href)));
    const missing=CORE_FILES.filter((_,i)=>!matches[i]?.ok);if(missing.length)return {ready:false,reason:`Brakuje ${missing.length} zasobów. Otwórz aplikację online.`};
-   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==5)return {ready:false,reason:'Niezgodna wersja w cache.'};
+   const v=await matches[CORE_FILES.indexOf('./version.json')].json();if(v.version!=='0.9.4'||v.build!==6)return {ready:false,reason:'Niezgodna wersja w cache.'};
    const active=await new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve(null);},1500);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data);};try{controller.postMessage({type:'OFFLINE_STATUS'},[channel.port2]);}catch(e){clearTimeout(timer);channel.port1.close();resolve(null);}});
    if(active?.cache!==OFFLINE_CACHE)return {ready:false,reason:'Inny lub niepotwierdzony aktywny service worker.'};
    return {ready:true,reason:`Cache tej wersji: ${CORE_FILES.length}/${CORE_FILES.length} zasobów. Wykonaj próbę w trybie samolotowym.`};
@@ -82,11 +82,12 @@ export function setupExecution({getDay,phaseOptions,openPlanB,onStorage}){
  function progressHTML(d){return d.core.map((r,i)=>`<li class="exec-step"><label><input type="checkbox" data-progress-index="${i}" data-progress-day="${d.date}" ${progress(d,r)?'checked':''}><span>${esc(r)}</span></label></li>`).join('');}
  function setDay(){const d=getDay();if(!d)return;if(selectedDate!==d.date){selectedDate=d.date;phase=phaseOptions(d)[0][0];allAboard='';$('#execPhase').innerHTML=phaseOptions(d).map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');$('#execPhase').value=phase;$('#allAboard').value='';}const n=dayNumber(d);$('#execShip').hidden=!(n>=13&&n<=18||n===12&&phase==='onboard');$('#execAllAboard').hidden=!(n>=14&&n<=16||n===18);tick();}
  function tick(){const d=getDay();if(!d)return;const now=Date.now(),clock=timeBasis(d,phase,now,anchor),t=deadline(d,phase,clock,allAboard),n=dayNumber(d),done=d.core.filter(r=>progress(d,r)).length;
-  $('#execClock').textContent=clock?`${clockString(clock.minute)} • ${clock.date} • ${clock.label}`:n===9?'Dzień lotu — godziny lokalne wg dokumentów lotu.':'Potwierdź aktualną datę i czas statku z Royal.';
+  $('#execClock').textContent=clock?`${clockString(clock.minute)} • ${clock.date} • ${clock.label}`:n===9?'Dzień lotu — godziny lokalne wg dokumentów lotu.':'Potwierdź aktualną datę i czas statku z Royal (pole „Czas statku” na dole tego ekranu).';
   $('#execDeadline').textContent=t?`${t.label}: ${clockString(t.target)} • ${t.remaining>0?`${Math.floor(t.remaining/60)} h ${t.remaining%60} min`:t.remaining===0?'czas docelowy teraz':`cel minął ${Math.abs(t.remaining)} min temu`}`:clock&&clock.date!==d.date?'Podgląd innego dnia — bez odliczania.':'Wybierz rzeczywisty etap; odliczanie tylko dla właściwego dnia i podstawy czasu.';
   $('#execDeadline').className=t&&t.remaining<=60?'exec-warning':'exec-deadline';$('#execDeadlineNote').textContent=t?t.note:'Zegar telefonu może być błędny. Potwierdź czas i terminy u przewoźnika. Brak odliczania nie oznacza braku obowiązków.';
+  {const tb=$('#timingBox');if(tb&&tb.dataset){const st=t?'active':'idle';if(tb.dataset.state!==st){tb.dataset.state=st;tb.open=!!t;}}}
   $('#execProgress').textContent=`${done}/${d.core.length} oznaczonych jako wykonane (ręcznie).`;
-  const next=d.core.find(r=>!progress(d,r));$('#execNext').textContent=t&&t.remaining<=60?'Priorytet: sprawdź krytyczny termin i uruchom Plan B; nie rozpoczynaj dodatkowych atrakcji.':next?'Pierwsza nieoznaczona pozycja (nie dowód aktualnego etapu): '+next:'Wszystkie pozycje oznaczone ręcznie. Nadal sprawdź obowiązki HARD.';
+  const next=d.core.find(r=>!progress(d,r));$('#execNext').textContent=t&&t.remaining<=60?'Priorytet: sprawdź krytyczny termin i uruchom Plan B; nie rozpoczynaj dodatkowych atrakcji.':next?next:'Wszystkie punkty odhaczone. Nadal sprawdź godziny nieprzekraczalne.';
   const pos=positionInfo(gps,now);$('#gpsStatus').textContent=pos?`Odczyt: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} • dokładność ok. ${pos.accuracy} m • ${pos.age} s temu. Nie potwierdza wejścia na statek.`:gps?'Odczyt starszy niż 5 min lub nieprawidłowy. Odśwież GPS.':gpsMessage;$('#gpsMap').disabled=!pos;
   $('#offlineStatus').textContent=offlineResult;$('#storageStatus').textContent=store.persistent?'Postęp i opcjonalny adres zapisują się lokalnie w tej przeglądarce.':'Zapis lokalny niedostępny — postęp tylko w pamięci tej sesji.';
   $('#privateStatus').textContent=addressMessage|| (store.get(PREFIX+'address')?'Adres zapisany lokalnie. Otwórz mapę tylko jeśli chcesz go przekazać Mapom.':'Brak lokalnie zapisanego adresu.');$('#privateMap').disabled=!store.get(PREFIX+'address');
