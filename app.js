@@ -1,6 +1,6 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
 
-const APP_VERSION='0.9.2';
+const APP_VERSION='0.9.3';
 const $=s=>document.querySelector(s);
 let selectedIndex=0;
 let selectedView='today';
@@ -67,14 +67,14 @@ function fallbackCopy(text,btn){
 function flashCopy(btn){const old=btn.textContent;btn.textContent='✓ Skopiowano';setTimeout(()=>btn.textContent=old,1200);}
 function operationalHtml(d){
   const p=routeProfiles[d.date]; if(!p) return '';
-  const royalDay=['2026-12-13','2026-12-17','2026-12-18'].includes(d.date);
+  const royalDay=Number(d.date.slice(-2))>=13&&Number(d.date.slice(-2))<=18;
   const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor,p.primary));
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return,p.primary==='transit'?'transit':'driving'));
   return `<section class="card"><div class="kicker">🧭 WYKONANIE</div><h2>Najkrótsza droga do działania</h2>
-    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 LIVE</a></div>
+    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 LIVE</a></div>
     <div class="pillrow">${p.pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="routebox">${p.offline.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="small">${s}</div></div>`).join('')}</div>
-    ${p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</section>`;
+    ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</section>`;
 }
 function liveLinks(items){
   const links={
@@ -121,13 +121,13 @@ function guideHtml(d){
 }
 function renderDayDetail(idx){
   const d=trip[idx],host=$('#dayDetail'); if(!d||!host) return;
-  const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div><div class="row"><a class="btn" href="${mapsUrl(f[3]||f[1],'walking')}">🚶 Maps</a></div></div>`).join('');
+  const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
   const maps=d.maps.map(m=>`<a class="btn primary" href="${mapsUrl(m[1],m[2])}">🗺 ${m[0]}</a>`).join('');
   host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
-  <section class="card"><div class="kicker">TERAZ</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
+  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
   ${guideHtml(d)}
   ${operationalHtml(d)}
-  <section class="card"><div class="kicker">CORE</div><ul class="core">${d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
+  <section class="card"><div class="kicker">HARMONOGRAM • AUDYT 04.12</div><p class="small">${d.timeNote}</p><ul class="core">${d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
   <section class="card"><div class="kicker">JEDZENIE A / B</div>${foods}</section>
   <section class="card live"><div class="kicker">🔴 LIVE</div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
   ${alertHtml(d)}
@@ -140,13 +140,13 @@ function fillSelectors(){
 function renderTodayCompact(idx){
   const d=trip[idx]; if(!d) return; const p=routeProfiles[d.date]||{};
   const alertCount=(decisionAlerts[d.date]||[]).filter(a=>!isAlertChecked(a.id)).length;
-  const royalDay=['2026-12-13','2026-12-17','2026-12-18'].includes(d.date);
+  const royalDay=Number(d.date.slice(-2))>=13&&Number(d.date.slice(-2))<=18;
   const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?'https://www.google.com/maps':gmaps(p.anchor||d.title,p.primary||'walking'));
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?'https://www.google.com/maps':gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving')));
   const foods=d.food.slice(0,2).map(f=>`${f[0]} • ${f[1]}`).join(' / ');
   $('#todayTitle').textContent=d.label+' — '+d.title; $('#previewDay').value=idx; $('#planbDay').value=idx;
-  $('#todayBody').innerHTML=`<div class="today-card"><div class="kicker">TERAZ</div><strong>${d.now}</strong><div class="small">Następnie: ${d.next}</div></div>
-  <div class="today-card"><div class="kicker">NAWIGACJA</div><div class="today-actions"><a class="btn primary" href="${primaryHref}">${p.privateAnchor?"🧭 Adres z prywatnego planu":"🧭 Jedziemy / idziemy"}</a><a class="btn" href="${returnHref}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a></div></div>
+  $('#todayBody').innerHTML=`<div class="today-card"><div class="kicker">KOLEJNOŚĆ DNIA (nie LIVE)</div><strong>${d.now}</strong><div class="small">Następnie: ${d.next}</div></div>
+  <div class="today-card"><div class="kicker">NAWIGACJA</div><div class="today-actions"><a class="btn primary" href="${primaryHref}">${p.privateAnchor?"🧭 Adres z prywatnego planu":royalDay?"🚢 Royal / bilet":p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a></div></div>
   <div class="today-card"><div class="kicker">JEDZENIE</div><strong>${foods||'Included / elastycznie'}</strong><div class="small">Pełne A/B są w karcie dnia.</div></div>
   <div class="today-card"><div class="kicker">LIVE</div><strong>${alertCount?'⚠️ '+alertCount+' check do wykonania':'✅ Brak otwartych checków'}</strong><div class="today-actions"><a class="btn green" data-app-view="live" href="${stateHref(idx,'live')}">🔴 LIVE Center</a><a class="btn" data-app-view="day" href="${stateHref(idx,'day')}">Pełny dzień</a></div></div>
   <div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">HARD / RETURN</div><strong>${d.hard}</strong></div></div>`;
@@ -161,28 +161,57 @@ function applyState(idx,view,{scroll=true}={}){
   if(view==='planb') openPlanBSheet(idx,false); else closePlanBSheet(false);
   if(scroll&&view!=='planb') requestAnimationFrame(()=>scrollForView(view));
 }
-function planBReturnHref(d,p){
-  if(['2026-12-13','2026-12-17','2026-12-18'].includes(d.date)) return 'https://www.royalcaribbean.com/booked';
-  return p&&p.privateReturn?'https://www.google.com/maps':gmaps((p&&p.return)||(p&&p.anchor)||d.title,(p&&p.primary)==='transit'?'transit':'driving');
-}
-function buildReplan(d,p,e,t){
-  const foodB=d.food&&d.food[1]?d.food[1][1]:(d.food&&d.food[0]?d.food[0][1]:'najprostsze dostępne jedzenie');
-  const core0=d.core&&d.core[0]?d.core[0]:d.now;
-  let title='Wersja skrócona',decision='Kończymy po jednym prostym bloku i wracamy do bazy.',keep='Zachowujemy najważniejszy CORE: '+core0+'.',drop='Nie dokładamy nic spoza planu.';
-  if(e==='low'){title='Kończymy aktywną część dnia';decision='Wracamy do bazy / na statek przy najbliższej sensownej okazji. Jeśli trzeba zjeść: '+foodB+'.';keep='Zachowujemy tylko rzeczy HARD, których nie chcemy stracić bez osobnej decyzji.';drop='Wszystkie atrakcje opcjonalne i dodatkowe klastry odpadają.';}
-  else if(t<=30){title='Mamy tylko 30 minut';decision='Nie rozpoczynamy nic nowego. Kończymy to, co jest pod ręką, albo wracamy.';keep='Najbliższy prosty krok; jeśli potrzebne jedzenie: '+foodB+'.';drop='Nowy klaster, długi przejazd i dodatkowa atrakcja odpadają.';}
-  else if(e==='mid'||t<=60){title='Zostaje jeden prosty blok';decision='Zostawiamy tylko jeden najważniejszy element dnia, potem jedzenie / powrót.';keep=core0+'. Potem '+foodB+' i powrót.';drop='Drugi klaster / bonus / dokładanie nowych punktów odpada.';}
-  else if(e==='good'&&t>=120){title='Plan bazowy nadal działa';decision='Następnie: '+d.next;keep='Zostaje obecny plan. Nie dokładamy nowej dzielnicy ani dodatkowej wycieczki.';drop='Plan B nie jest potrzebny, dopóki nie zmieni się energia, czas albo warunki LIVE.';}
-  return {title,decision,keep,drop,dayRule:d.planb};
+function dayNum(d){return Number(d.date.slice(-2));}
+function navReturnLabel(d,p){const n=dayNum(d);return p.privateReturn?"↩ Adres z prywatnego planu":n===20?"✈ MIA — terminal odlotów":n===12?"⚓ PortMiami — potwierdź terminal":n>=13&&n<=18?"🚢 Royal — czas / all-aboard":"↩ Powrót / baza";}
+function phaseOptions(d){const n=dayNum(d),u=[["unknown","Nie ustalono / wybierz etap"]];if(n===9)return [...u,["before","Przed przylotem / w podróży"],["airport","Na lotnisku w Miami"],["lodging","Już w noclegu"]];if(n===12)return [...u,["city","Przed transferem / w drodze"],["terminal","W terminalu, przed wejściem"],["onboard","Już na statku"]];if(n>=14&&n<=16)return [...u,["before","Przed zbiórką Royal SHOREX"],["during","W trakcie wycieczki Royal"],["after","Po wycieczce, poza statkiem"],["onboard","Już na statku"]];if(n===18)return [...u,["before","Na statku przed wyspą"],["ashore","Na CocoCay"],["onboard","Już po powrocie na statek"]];if(n===19)return [...u,["onboard","Jeszcze na statku / w terminalu"],["bags","Bagaże jeszcze z nami"],["stored","Bagaże zabezpieczone w hotelu"]];if(n===20)return [...u,["city","Jeszcze w mieście / w drodze"],["airport","Już w terminalu odlotów"]];return [["normal","Zwiedzanie / dzień na statku"]];}
+function buildReplan(d,p,e,t,phase="unknown"){
+ const n=dayNum(d),short=e!=="good"||!Number.isFinite(t)||t<=60,royal="https://www.royalcaribbean.com/booked",maps="https://www.google.com/maps";
+ const result=(title,decision,keep,drop,href,label)=>({title,decision,keep,drop,dayRule:d.planb,href,label});
+ const R=(title,decision,keep,drop)=>result(title,decision,keep,drop,royal,"Royal App / rezerwacje");
+ const M=(title,decision,keep,drop)=>result(title,decision,keep,drop,maps,"Mapy — dokładny adres z prywatnego planu");
+ const drop="Atrakcje dodatkowe i zbędne przejazdy.";
+ if(!phaseOptions(d).some(x=>x[0]===phase))phase="unknown";
+ if(n===20){
+  if(phase==="airport")return result("Jesteście na MIA","Zostań w terminalu. Odprawa LOT, kontrola i gate; posiłek podporządkuj odprawie.","Lot 19:35 i dokumenty; nie wychodź na miasto.", "Program miejski.","https://www.lot.com/","LOT — odprawa / lot");
+  if(phase==="city")return result("Priorytet: terminal MIA","Jeśli bagaże są w hotelu, odbierz je niezwłocznie. Wyjazd cel 14:30 (wcześniej przy słabym LIVE lub małej energii), terminal 15:30–16:00. Jeśli czas zagrożony, odpuść wszystko i jedź na MIA; nie później niż 15:00 bez potwierdzonego krótkiego dojazdu.","Lot 19:35, dokumenty, bagaże i odpowiedni fotelik; 16:35 minimalny próg 3 h, nie cel.","Zakupy, dodatkowy lunch i spacer przy ryzyku.",gmaps("Miami International Airport, Miami, FL","transit"),"MIA — trasa (środek transportu wg LIVE)");
+  return result("Ustal etap lotu","Jeśli w mieście: bagaże i wyjazd na MIA cel 14:30, wcześniej przy ryzyku. Jeśli już na MIA: zostań w terminalu, odprawa i gate. Wybierz etap przed dalszą nawigacją.","Lot 19:35; terminal cel 15:30–16:00.","Zwiedzanie przy ryzyku dla lotu.","https://www.miami-airport.com/","MIA — informacje");
+ }
+ if(n===12){
+  if(phase==="city")return result("Priorytet: zaokrętowanie","Przygotuj bagaż i dokumenty, potwierdź terminal i slot w Royal, jedź transferem z fotelikiem. Cel wyjazdu 09:30, przy złym LIVE nawet 09:00. Przy ryzyku spóźnienia kontaktuj Royal.","Terminal cel 10:30–11:00; wcześniejszy slot 11:30–12:00 do kontroli, odpłynięcie 16:30.","Wszystkie atrakcje miejskie.",gmaps("PortMiami, Miami, FL","driving"),"PortMiami — potwierdź właściwy terminal");
+  if(phase==="terminal")return R("Zakończ odprawę","Zostań przy właściwym terminalu, postępuj wg obsługi Royal i aktualnego slotu. Po wejściu wykonaj muster.","Dokumenty, wejście na statek, DAY-1 BAG.","Zwiedzanie i powrót do hotelu.");
+  if(phase==="onboard")return R("Formalności na statku","Najpierw muster, jeśli niewykonany. Potem posiłek i odpoczynek; Headliner 19:15 jeśli rodzina gotowa.","Muster i bezpieczeństwo; rezerwacja Headliner 19:15–20:05.",drop);
+  return R("Ustal etap zaokrętowania","Jeśli w mieście: jedź do potwierdzonego terminalu z fotelikiem. W terminalu: odprawa. Na statku: muster. Nie zgadujemy, że już jesteście onboard.","Wyjazd cel 09:30; slot 11:30–12:00 do kontroli; odpłynięcie 16:30.","Zwiedzanie przed wejściem.");
+ }
+ if(n>=14&&n<=16){const [start,back]=({14:["08:30","15:00"],15:["08:00","13:30"],16:["09:30","16:00"]})[n];
+  if(phase==="before")return R("Priorytet: zbiórka Royal","Sprawdź bilet i meeting point Royal TERAZ, według czasu statku. Zbiórka może być wcześniej niż "+start+". Jeśli dziecko nie może uczestniczyć, kontaktuj SHOREX; nie zakładaj zwrotu.","Wycieczka "+start+", dokumenty i instrukcje Royal. Nie opóźniaj zbiórki dla posiłku.","Niezależna wycieczka i transport.");
+  if(phase==="during")return R("Jesteście z organizatorem Royal","Zostań z grupą. Potrzebę odpoczynku, skrócenia programu lub opóźnienie zgłoś przewodnikowi; nie oddalaj się samodzielnie.","Instrukcje Royal, bezpieczny powrót i aktualny all-aboard.","Samodzielny powrót i dodatkowe postoje poza grupą.");
+  if(phase==="after")return R("Priorytet: wejście na statek",short?"Wróć teraz na statek, bez nowych atrakcji.":"Pozostań tylko przy terminalu, jeśli LIVE potwierdza zapas. Przy najmniejszym ryzyku wróć teraz na statek.","Cel onboard "+back+" lub wcześniej: co najmniej 30 min przed aktualnym all-aboard. Jeśli cel zagrożony, idź do potwierdzonego terminalu i kontaktuj Royal.","Dalszy przejazd i oddalanie się od portu; lunch na statku jako fallback.");
+  if(phase==="onboard")return R("Już na statku","Zostań na pokładzie; posiłek i odpoczynek. Nie wychodź ponownie tylko po dodatkowy spacer.","Aktualny all-aboard i odpłynięcie.","Dodatkowe zwiedzanie portu.");
+  return R("Ustal etap wycieczki","Przed zbiórką: bilet Royal i meeting point; w trakcie: pozostań z grupą; po wycieczce: wróć na statek do "+back+" lub wcześniej wg all-aboard. Wybierz etap, nie zakładaj zakończenia wycieczki.","SHOREX "+start+", czas statku i aktualny all-aboard.",drop);
+ }
+ if(n===18){
+  if(phase==="ashore")return R("CocoCay: priorytet powrotu",short?"Rozpocznij powrót na statek teraz.":"Pozostań blisko pomostu tylko przy potwierdzonym zapasie. Zacznij powrót na statek najpóźniej 14:45, wcześniej przy ryzyku.","Onboard cel 15:15 lub wcześniej: co najmniej 30 min przed aktualnym all-aboard; pakowanie, posiłek, Wizard 19:00.",drop);
+  if(phase==="onboard")return R("Po powrocie: pakowanie","Prysznic, pakowanie i termin wystawienia walizek z Royal. Posiłek 17:00–18:05; Wizard 19:00 jeśli rodzina gotowa.","Dokumenty, ubrania na rano, bagaż i zejście 19.12.","Ponowne zejście i dodatkowe atrakcje.");
+  if(phase==="before")return R("Przed zejściem: oceń zapas",short?"Przy małej energii zostań na statku albo wybierz krótki pobyt blisko pomostu po sprawdzeniu czasu.":"Zejście tylko przy potwierdzonym zapasie do powrotu.","Onboard cel 15:15 lub wcześniej wg all-aboard; pakowanie i Wizard 19:00.",drop);
+  return R("Ustal etap CocoCay","Jeśli na wyspie: wróć na statek do 15:15 lub wcześniej wg all-aboard. Jeśli na statku po powrocie: pakowanie i posiłek; nie schodź ponownie.","Powrót, pakowanie, Wizard 19:00–20:40.",drop);
+ }
+ if(n===19){
+  if(phase==="onboard")return R("Priorytet: zejście i bagaż","Postępuj wg przydzielonego slotu Royal. Odbierz bagaże i jedź do hotelu; muzeum dopiero po ich zabezpieczeniu.","Dokumenty, wszystkie bagaże, YOTELPAD.","Frost przy opóźnieniu.");
+  if(phase==="stored")return result("Bagaże zabezpieczone",short?"Skróć Frost albo zrezygnuj; check-in od 15:00 i odpoczynek.":"Frost tylko jeśli nadal wystarcza czas; wróć na check-in od 15:00.","Bagaże i nocleg.",drop,gmaps(p.return,"transit"),"YOTELPAD — mapa");
+  if(phase==="unknown")return R("Ustal etap zejścia","Jeśli jeszcze na statku, zejście wg Royal. Jeśli bagaże z Wami, najpierw YOTELPAD i potwierdzony luggage hold. Bez potwierdzenia nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.",drop);
+  return result("Najpierw bagaże","Jedź do YOTELPAD i potwierdź luggage hold. Bez zabezpieczenia bagaży nie idź do Frost.","Check-in od 15:00; skróć muzeum przy opóźnieniu.","Muzeum przed zabezpieczeniem bagażu.",gmaps(p.return,"transit"),"YOTELPAD — mapa");
+ }
+ if(n===9){if(phase==="lodging")return M("Dotarliście","Posiłek w pobliżu lub na wynos, następnie odpoczynek.","Nocleg i regeneracja.",drop);if(phase==="airport")return M("Najpierw bagaż i nocleg","Po immigration i odbiorze bagażu sprawdź instrukcje wejścia; wybierz transfer z fotelikiem lub sprawdzony transit. Kolacja po dotarciu.","Adres prywatny, dokumenty, bagaż, bezpieczny transfer.",drop);return result("Podróż i odpoczynek","Przed lądowaniem: realizuj lot; po lądowaniu: immigration, bagaż i transfer; po wejściu: posiłek. Wybierz etap.","Lot i nocleg; opóźnienie przesuwa bloki po przylocie.","Atrakcje po locie.","https://www.miami-airport.com/","MIA — informacje");}
+ if(n===13||n===17){const show=n===13?"STARBURST 19:00":"AQUA ACTION! 19:45";return R(short?"Skróć dzień na statku":"Plan elastyczny na statku",short?"Odpocznij; pomiń dodatkowe atrakcje i przygotuj wczesny posiłek.":"Kontynuuj tylko jeśli energia i dostępność pozwalają; kolacja i dojście przed show.","Rezerwacja "+show+"; przy złym samopoczuciu można opuścić show. Sprawdź przydział dining i instrukcje Royal.",drop);}
+ if(n===10)return M(short?"Skróć South Beach / Wynwood":"Warunkowo South Beach",short?"Jeżeli jeszcze w Wynwood, zostań w dzielnicy. Jeśli już na plaży, sprawdź dojazd i wróć wcześniej.":"Sprawdź G20 w obu kierunkach; >75 min lub istotny objazd oznacza Wynwood zamiast South Beach.","Cel rozpoczęcia powrotu 15:00, przy ryzyku wcześniej; adres prywatny.",drop);
+ return M(short?"Pomiń Vizcaya":"Little Havana + warunkowa Vizcaya",short?"Wybierz najbliższy bezpieczny klaster i wróć do Wynwood; nie rozpoczynaj Vizcaya.":"Vizcaya tylko jeśli dojazd do 13:45, energia i LIVE pozwalają. Inaczej Wynwood.","Powrót 15:15–17:00, pakowanie 17:00–18:00 i przygotowanie transferu 12.12.",drop);
 }
 function replan(){
-  const idx=Number($('#planbDay').value),d=trip[idx]; if(!d) return; const p=routeProfiles[d.date]||{};
-  const r=buildReplan(d,p,$('#energy').value,Number($('#timeleft').value));
-  $('#result').innerHTML=`<div class="result"><div class="kicker">PLAN B • ${d.label}</div><h3>${r.title}</h3><div class="planbline"><b>Decyzja teraz:</b> ${r.decision}</div><div class="planbline"><b>Reguła dnia:</b> ${r.dayRule}</div><div class="planbline"><b>Zostaje:</b> ${r.keep}</div><div class="planbline"><b>Odpuszczamy:</b> ${r.drop}</div><div class="planbline"><b>HARD / nie zgubić:</b> ${d.hard}</div><div class="planbactions"><a class="btn" href="${planBReturnHref(d,p)}">${p.privateReturn?"↩ Adres z prywatnego planu":"↩ Powrót / baza"}</a><a class="btn green" data-app-view="day" href="${stateHref(idx,'day')}">Pełny plan dnia</a></div></div>`;
+ const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},r=buildReplan(d,p,$('#energy').value,Number($('#timeleft').value),$('#planbPhase').value);
+ $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline"><b>Decyzja teraz:</b> '+r.decision+'</div><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div><div class="planbline"><b>HARD / nie zgubić:</b> '+d.hard+'</div><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
 }
-function updatePlanBContext(idx){
-  const d=trip[idx]; $('#planbContext').innerHTML=d?`<b>${d.label} — ${d.title}</b><br><span class="small">${d.hard}</span>`:'Wybierz dzień.';
-}
+let planBContextDate="";
+function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;}
 function openPlanBSheet(idx=selectedIndex,navigate=true){
   $('#planbDay').value=idx; updatePlanBContext(idx); const dlg=$('#planbDialog');
   if(!dlg.open){if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');}
@@ -234,6 +263,7 @@ function setupEvents(){
   });
   $('#previewDay').addEventListener('change',e=>navigateApp(Number(e.target.value),'today'));
   $('#planbDay').addEventListener('change',e=>{const idx=Number(e.target.value);updatePlanBContext(idx);if(selectedView==='planb')navigateApp(idx,'planb',{replace:true});if($('#result').innerHTML.trim())replan();});
+  $('#planbPhase').addEventListener('change',()=>replan());
   $('#energy').addEventListener('change',()=>{if($('#result').innerHTML.trim())replan();});
   $('#timeleft').addEventListener('change',()=>{if($('#result').innerHTML.trim())replan();});
   $('#replanBtn').addEventListener('click',replan);$('#planbNav').addEventListener('click',()=>openPlanBSheet(selectedIndex,true));$('#closePlanB').addEventListener('click',()=>closePlanBSheet(true));

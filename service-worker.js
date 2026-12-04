@@ -1,4 +1,4 @@
-const CACHE='miami-icon-v0.9.2';
+const CACHE='miami-icon-v0.9.3';
 const CORE=[
   './',
   './index.html',
@@ -19,7 +19,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>k.startsWith('miami-icon-v')&&k!==CACHE).map(k=>caches.delete(k)));
     if(self.registration.navigationPreload){
       try{await self.registration.navigationPreload.enable();}catch(e){}
     }

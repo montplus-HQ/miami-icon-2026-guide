@@ -1,4 +1,4 @@
-// Public operational trip data only. No PII / booking identifiers.
+// Public operational trip data only. No private booking details. Schedule: canonical audit 2026-12-04.
 export const trip=[
   {
     "date": "2026-12-09",
@@ -6,15 +6,15 @@ export const trip=[
     "title": "Przylot do Miami",
     "theme": "Podróż + regeneracja",
     "status": "READY • HOTEL APPROVED",
-    "hard": "Lot ląduje 17:35 • check-in od 16:00 • baza Wynwood",
-    "now": "MIA → Wynwood (adres prywatny)",
-    "next": "Check-in → lekka kolacja pieszo → sen",
+    "hard": "Lot 08:50 Gdańsk → Miami 17:35 (lokalne) • check-in od 16:00 • adres prywatnie",
+    "now": "Lot → immigration i bagaż → Wynwood",
+    "next": "Cel orientacyjny 20:00–21:30 dotarcie; potem wejście, posiłek i sen",
     "core": [
-      "Immigration + bagaż",
-      "Transfer z odpowiednim fotelikiem preferowany po locie; MIA Mover → Metrorail → Government Center → Metrobus 2 jako alternatywa",
-      "Check-in od 16:00, instrukcje późnego wejścia sprawdzić przed lotem",
-      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
-      "Bez zwiedzania po locie"
+      "08:50 — Wylot z Gdańska, LOT, 1 przesiadka (czas lokalny Gdańska)",
+      "17:35 — Planowany przylot do Miami (czas lokalny Miami)",
+      "19:00–20:00 — Orientacyjne wyjście po immigration i bagażu; opóźnienie przesuwa kolejne bloki",
+      "Po wyjściu z terminalu — MIA → nocleg w Wynwood; cel orientacyjny 20:00–21:30, transport z fotelikiem preferowany",
+      "Po dotarciu — check-in, posiłek na wynos / lekka kolacja pieszo i sen; bez sztywnej godziny"
     ],
     "food": [
       [
@@ -35,8 +35,9 @@ export const trip=[
       "Uber",
       "Pogoda"
     ],
-    "planb": "Przy późnym przyjeździe: nocleg, jedzenie i sen. Sprawdź instrukcje wejścia.",
-    "maps": []
+    "planb": "Opóźnienie przesuwa dojazd i kolację; potwierdź późne wejście. Bez zwiedzania.",
+    "maps": [],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   },
   {
     "date": "2026-12-10",
@@ -44,14 +45,17 @@ export const trip=[
     "title": "South Beach + Art Deco",
     "theme": "Klasyczne Miami w spokojnym tempie",
     "status": "READY • G20 LIVE",
-    "hard": "South Beach tylko po kontroli obu kierunków; G20 10–16 XII",
-    "now": "Wynwood → South Beach, warunkowo",
-    "next": "South Pointe → plaża → Art Deco → lunch → wcześniejszy powrót",
+    "hard": "G20 10–16 XII • 15:00 rozpocznij powrót, cel Wynwood do 17:00 • LIVE w obu kierunkach",
+    "now": "Wynwood → South Beach warunkowo",
+    "next": "Plaża → Art Deco → lunch → powrót o 15:00",
     "core": [
-      "Śniadanie w apartamencie / lokalnie, 07:30–08:30",
-      "08:30–10:00 dojazd wg LIVE; Wynwood Trolley do Omni, dalej aktualny autobus",
-      "South Pointe, plaża, Ocean Drive",
-      "15:00–17:00 powrót do Wynwood; lokalne murale tylko jeśli energia pozwala"
+      "07:30–08:30 — Śniadanie w apartamencie lub lokalnie w Wynwood (wliczenie niepotwierdzone)",
+      "08:30–10:00 — Wynwood → South Beach (warunkowo; sprawdź oba kierunki LIVE)",
+      "10:00–12:00 — South Pointe + plaża i promenada",
+      "12:00–13:30 — Ocean Drive / Art Deco Historic District",
+      "13:30–14:30 — Lokalny lunch",
+      "14:30–15:00 — Krótki spacer tylko przy dobrym LIVE; zakończyć wcześniej przy ryzyku utrudnień",
+      "15:00–17:00 — Powrót do Wynwood (cel, nie gwarancja); wieczorem lokalna kolacja; jeśli zostało światło i energia, krótki spacer po muralach"
     ],
     "food": [
       [
@@ -73,7 +77,7 @@ export const trip=[
       "Pogoda",
       "South Beach Trolley"
     ],
-    "planb": "Jeśli dojazd >75 min w jedną stronę lub istotne objazdy: Wynwood pieszo zamiast South Beach. Sprawdź trasę powrotną przed lunchem.",
+    "planb": "Jeśli dojazd >75 min w jedną stronę lub istotne objazdy: Wynwood pieszo zamiast South Beach. Jeżeli już na plaży, skróć pobyt i wracaj wcześniej.",
     "maps": [
       [
         "South Pointe",
@@ -85,7 +89,8 @@ export const trip=[
         "Art Deco Welcome Center, 1001 Ocean Dr, Miami Beach, FL",
         "walking"
       ]
-    ]
+    ],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   },
   {
     "date": "2026-12-11",
@@ -93,15 +98,17 @@ export const trip=[
     "title": "Little Havana + Vizcaya",
     "theme": "Lokalne Miami + ogrody",
     "status": "READY • G20 LIVE",
-    "hard": "Little Havana CORE; Vizcaya opcjonalnie; powrót 15:30–17:30",
-    "now": "Wynwood → Little Havana",
-    "next": "Calle Ocho → lunch → opcjonalna Vizcaya → pakowanie",
+    "hard": "Vizcaya tylko jeśli można dotrzeć do 13:45 • powrót 15:15–17:00 • pakowanie 17:00–18:00",
+    "now": "Little Havana → lunch",
+    "next": "12:45–13:45 przejazd warunkowy; Vizcaya 13:45–15:15 albo Wynwood",
     "core": [
-      "Śniadanie w Wynwood 07:30–08:30",
-      "08:30–11:30 Little Havana, dojazd wg LIVE",
-      "Lunch kubański 11:30–12:45",
-      "13:00–15:30 Vizcaya tylko przy dobrej energii i transporcie",
-      "15:30–17:30 powrót, pakowanie; opcjonalny lokalny spacer"
+      "07:30–08:30 — Śniadanie w apartamencie lub lokalnie w Wynwood (wliczenie niepotwierdzone)",
+      "08:30–11:30 — Wyjazd z Wynwood do Little Havana: Domino Park + Calle Ocho",
+      "11:30–12:45 — Lunch kubański",
+      "12:45–13:45 — Przejazd do Vizcaya tylko jeśli LIVE pozwala dotrzeć do 13:45; inaczej powrót do Wynwood.",
+      "13:45–15:15 — Vizcaya Museum and Gardens — drugi klaster, opcjonalny",
+      "15:15–17:00 — Powrót do Wynwood",
+      "17:00–18:00 — Reset i pakowanie; opcjonalny lokalny spacer tylko jeśli nie naruszy pakowania"
     ],
     "food": [
       [
@@ -122,7 +129,7 @@ export const trip=[
       "Uber",
       "Pogoda"
     ],
-    "planb": "Pomiń Vizcaya przy opóźnieniach lub zmęczeniu. Przy poważnych utrudnieniach także Little Havana zastąp Wynwood.",
+    "planb": "Pomiń Vizcaya przy opóźnieniu lub zmęczeniu. Przy poważnych utrudnieniach także Little Havana zastąp Wynwood; zachowaj pakowanie i przygotowanie transferu.",
     "maps": [
       [
         "Calle Ocho",
@@ -134,7 +141,8 @@ export const trip=[
         "Vizcaya Museum & Gardens, 3251 S Miami Ave, Miami, FL",
         "transit"
       ]
-    ]
+    ],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   },
   {
     "date": "2026-12-12",
@@ -142,15 +150,19 @@ export const trip=[
     "title": "Icon of the Seas — embarkation",
     "theme": "Wejście na statek + sail away + wieczorny show",
     "status": "HARD",
-    "hard": "Check-out do 11:00 • cel wyjazdu 09:30–10:00 • G20 LIVE • slot 11:30–12:00 do ponownej kontroli • Headliner 19:15 • odpłynięcie 16:30",
-    "now": "Wynwood → PortMiami (transfer z fotelikiem)",
-    "next": "Muster → lunch → sail away → Headliner Showtime 19:15",
+    "hard": "Wyjazd cel 09:30 (09:00 przy słabym LIVE) • terminal cel 10:30–11:00 • slot 11:30–12:00 do kontroli • odpłynięcie 16:30 • Headliner 19:15–20:05",
+    "now": "Check-out → transfer z fotelikiem do potwierdzonego terminalu PortMiami",
+    "next": "Odprawa wg slotu → muster → lunch → statek; show 19:15",
     "core": [
-      "07:30–08:45 śniadanie i ostatnie pakowanie",
-      "09:00–09:30 check-out; limit 11:00",
-      "09:30–10:00 planowany wyjazd; cel terminal ok. 10:30–11:00, wcześniej gdy LIVE wskazuje opóźnienia",
-      "Wejście wg potwierdzonego slotu; muster + lunch",
-      "19:15 Headliner Showtime — Royal Theater Deck 4 Forward • 50 min"
+      "07:30–08:45 — Śniadanie w apartamencie lub lokalnie w Wynwood (wliczenie niepotwierdzone) i ostatnie pakowanie",
+      "09:00–09:30 — Check-out; bagaże gotowe do portu (limit 11:00)",
+      "09:30 — docelowy wyjazd z Wynwood → PortMiami; przy złym LIVE ruszyć wcześniej, jeśli trzeba już 09:00. Cel dotarcia w rejon terminalu ok. 10:30–11:00; odprawa w aktualnym slocie 11:30–12:00 (do sprawdzenia).",
+      "11:30–13:30 — Odprawa, wejście, muster i lunch",
+      "13:30–15:30 — Kabina, gdy dostępna; orientacja i spokojny blok Surfside, po zakończonym muster",
+      "16:30 — Odpłynięcie",
+      "17:00–18:10 — Wczesna kolacja (porę MDR potwierdzić, w razie potrzeby szybki posiłek included).",
+      "18:30–18:55 — Dojście do Royal Theater i zajęcie miejsc wg zasad rezerwacji.",
+      "19:15–20:05 — Headliner Showtime — Royal Theater, Deck 4 Forward — RESERVED"
     ],
     "food": [
       [
@@ -172,14 +184,15 @@ export const trip=[
       "PortMiami",
       "Pogoda"
     ],
-    "planb": "Bez zwiedzania rano. 11 XII sprawdź transfer z fotelikiem; 12 XII rano terminal, slot i G20. Przy utrudnieniach rusz wcześniej. DAY-1 BAG zostaje z Wami.",
+    "planb": "Bez zwiedzania rano. Dokumenty, bagaż, transfer, terminal i wejście wg Royal; po wejściu muster.",
     "maps": [
       [
         "PortMiami",
         "PortMiami, Miami, FL",
         "driving"
       ]
-    ]
+    ],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   },
   {
     "date": "2026-12-13",
@@ -187,13 +200,18 @@ export const trip=[
     "title": "Sea Day #1 — STARBURST",
     "theme": "Poznajemy Icon bez pośpiechu",
     "status": "READY",
-    "hard": "STARBURST 19:00 RESERVED • 50 min • pozostałe godziny sprawdzamy LIVE",
-    "now": "Surfside rano",
-    "next": "Odpoczynek → rodzinne aktywności → STARBURST 19:00",
+    "hard": "STARBURST 19:00–19:50 • rezerwacja • kolacja 17:00–18:10 (Early do potwierdzenia)",
+    "now": "Śniadanie → Surfside → lunch",
+    "next": "Central Park / Adventure Ocean → kolacja → STARBURST",
     "core": [
-      "Surfside",
-      "Basen / spokojne rodzinne atrakcje",
-      "19:00 STARBURST — 50 min — rezerwacja potwierdzona"
+      "07:30–08:30 — Śniadanie",
+      "08:30–11:15 — Surfside: karuzela, Playscape, Splashaway Bay/Baby Bay",
+      "11:30–12:30 — Lunch w tej samej strefie",
+      "12:45–15:00 — Central Park, kabina na toaletę/przebranie i rodzinne aktywności",
+      "15:15–16:30 — Rejestracja/krótka aktywność Adventure Ocean",
+      "17:00–18:10 — Wczesna kolacja (MDR tylko po potwierdzeniu przydziału Early; inaczej szybki posiłek included)",
+      "18:30–18:45 — Dojście / miejsca zgodnie z instrukcją Royal.",
+      "19:00–19:50 — STARBURST: Elemental Beauty — ZAREZERWOWANE dla całej trójki"
     ],
     "food": [
       [
@@ -214,8 +232,9 @@ export const trip=[
       "Showtimes",
       "Dining availability"
     ],
-    "planb": "Jeśli dziecko nie chce Adventure Ocean — rezygnujemy bez konsekwencji. Jeden główny show wystarczy.",
-    "maps": []
+    "planb": "Skróć dodatkowe atrakcje przy zmęczeniu; zachowaj możliwość udziału w show, dobro dziecka ma pierwszeństwo.",
+    "maps": [],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-14",
@@ -223,26 +242,30 @@ export const trip=[
     "title": "Costa Maya — Chacchoben Mayan Ruins",
     "theme": "Royal SHOREX + Majowie",
     "status": "RESERVED",
-    "hard": "Chacchoben Mayan Ruins 08:30 • 4 h • RESERVED • $110.99/paying guest",
-    "now": "Royal SHOREX — Chacchoben Mayan Ruins 08:30",
-    "next": "Powrót około 12:30 → lunch / spokojny Icon",
+    "hard": "Royal SHOREX 08:30–12:30 • RESERVED • onboard cel 15:00 • odpłynięcie 17:00 • all-aboard LIVE",
+    "now": "Royal SHOREX: Chacchoben Mayan Ruins 08:30",
+    "next": "Po faktycznym powrocie ok. 12:30 → posiłek przy terminalu/na statku → onboard do 15:00",
     "core": [
-      "Royal SHOREX zarezerwowany: Chacchoben Mayan Ruins, 08:30, 4 h",
-      "Dziecko $0; płatne 2 osoby dorosłe",
-      "Aktualny benchmark oferty: 2 × $110.99 = $221.98"
+      "06:45–07:20 — Śniadanie, jeśli lokal otwarty; w razie potrzeby wcześniejszy posiłek wg Royal App",
+      "Po śniadaniu — zgłoszenie na meeting point zgodnie z biletem Royal (może być na statku i przed 08:00); nie zakładać samodzielnego zejścia",
+      "08:30–12:30 — Chacchoben Mayan Ruins — Royal SHOREX ZAREZERWOWANE (4 h)",
+      "12:30–13:30 — Po faktycznym powrocie: lunch na statku / w kompleksie portowym.",
+      "13:30–14:30 — Opcjonalny spacer w kompleksie portowym; Mahahual nie jest baseline",
+      "14:30–15:00 — Powrót na statek; cel onboard 15:00, wcześniej wg all-aboard",
+      "17:00–20:00 — Kolacja wg potwierdzonego przydziału i spokojny wieczór"
     ],
     "food": [
       [
         "A",
-        "Lunch w ramach wybranej opcji",
-        "jeśli obejmuje lokalny posiłek",
-        "Costa Maya, Mexico"
+        "Lunch na Icon",
+        "included; po faktycznym powrocie",
+        "Icon of the Seas"
       ],
       [
         "B",
-        "Lunch na Icon",
-        "najprostszy wariant po powrocie",
-        "Icon of the Seas"
+        "Posiłek w kompleksie portowym",
+        "wyłącznie przy terminalu i z buforem",
+        ""
       ]
     ],
     "live": [
@@ -251,14 +274,15 @@ export const trip=[
       "Pogoda",
       "Port status"
     ],
-    "planb": "Jeśli rozważamy zmianę, najpierw sprawdzamy order history i warunki anulowania; nie anulujemy działającej rezerwacji przed zabezpieczeniem lepszej opcji.",
+    "planb": "Przed: bilet i zbiórka Royal; w trakcie: zostań z grupą; po wycieczce: onboard do 15:00 lub wcześniej wg all-aboard. Bez niezależnego transportu.",
     "maps": [
       [
-        "Port Costa Maya",
+        "Orientacyjna mapa portu — terminal wg Royal",
         "Costa Maya Cruise Port, Mahahual, Mexico",
         "driving"
       ]
-    ]
+    ],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-15",
@@ -266,26 +290,29 @@ export const trip=[
     "title": "Roatán — Chocolate Factory + Monkey & Sloth Park",
     "theme": "Zarezerwowana wycieczka + elastyczny powrót",
     "status": "RESERVED • PRICE CHECK",
-    "hard": "Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour • 08:00 • 3 h • RESERVED",
-    "now": "Royal SHOREX 08:00 — Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour",
-    "next": "Po około 11:00 krótki lunch / spacer albo wcześniejszy powrót",
+    "hard": "Royal SHOREX 08:00–11:00 • RESERVED • onboard cel 13:30 • odpłynięcie 16:00 • all-aboard LIVE",
+    "now": "Royal SHOREX: Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour 08:00",
+    "next": "Po faktycznym powrocie ok. 11:00 → posiłek przy terminalu/na statku → onboard do 13:30",
     "core": [
-      "Royal SHOREX zarezerwowany: 08:00, 3 h",
-      "Dziecko $0; płatne 2 osoby dorosłe",
-      "Aktualny benchmark oferty: 2 × $126.99 = $253.98"
+      "06:15–06:50 — Śniadanie (wg otwarcia lokali i biletu; przygotować ubrania i rzeczy wieczorem)",
+      "Po śniadaniu — meeting point z biletu Royal; nie zakładać zejścia przed zbiórką",
+      "08:00–11:00 — Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour — Royal SHOREX ZAREZERWOWANE (3 h)",
+      "11:00–12:30 — Po faktycznym powrocie SHOREX: lunch na statku / w porcie",
+      "12:30–13:30 — Opcjonalny spacer w porcie i powrót na statek",
+      "16:30–20:00 — Prysznic, kolacja wg potwierdzonego przydziału i lekki program"
     ],
     "food": [
       [
         "A",
-        "Baleada / lokalny lunch",
-        "krótko i lokalnie, jeśli naturalnie wypada na trasie",
-        "Roatan, Honduras"
+        "Lunch na Icon",
+        "included; po faktycznym powrocie",
+        "Icon of the Seas"
       ],
       [
         "B",
-        "Lunch na Icon",
-        "pewny fallback",
-        "Icon of the Seas"
+        "Posiłek w kompleksie portowym",
+        "wyłącznie przy terminalu i z buforem",
+        ""
       ]
     ],
     "live": [
@@ -293,14 +320,15 @@ export const trip=[
       "Meeting point",
       "Pogoda"
     ],
-    "planb": "Order history i zasady anulowania sprawdzamy dopiero przed ewentualną zmianą rezerwacji.",
+    "planb": "Przed: bilet i zbiórka Royal; w trakcie: zostań z grupą; po wycieczce: onboard do 13:30 lub wcześniej wg all-aboard. Bez niezależnego transportu.",
     "maps": [
       [
-        "Port Roatán",
+        "Orientacyjna mapa portu — terminal wg Royal",
         "Coxen Hole Cruise Port, Roatan, Honduras",
         "driving"
       ]
-    ]
+    ],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-16",
@@ -308,26 +336,30 @@ export const trip=[
     "title": "Cozumel — Scenic Open Top Bus + Mayan Heritage + Beach",
     "theme": "Zarezerwowana 5-godzinna wycieczka",
     "status": "RESERVED • PRICE CHECK",
-    "hard": "Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape • 09:30 • 5 h • RESERVED",
-    "now": "Royal SHOREX 09:30 — Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape",
-    "next": "Około 14:30 późny lunch / krótki port → spokojny powrót",
+    "hard": "Royal SHOREX 09:30–14:30 • RESERVED • onboard cel 16:00 • odpłynięcie 18:00 • all-aboard LIVE",
+    "now": "Royal SHOREX: Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape 09:30",
+    "next": "Po faktycznym powrocie ok. 14:30 → posiłek przy terminalu/na statku → onboard do 16:00",
     "core": [
-      "Royal SHOREX zarezerwowany: 09:30, 5 h",
-      "Dziecko $0; płatne 2 osoby dorosłe",
-      "Aktualny benchmark oferty: 2 × $57.99 = $115.98"
+      "07:00–07:45 — Śniadanie",
+      "Po śniadaniu — zgłoszenie na meeting point Royal z biletu; nie zamawiać osobnej taksówki",
+      "09:30–14:30 — Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape — Royal SHOREX ZAREZERWOWANE (5 h)",
+      "14:30–15:15 — Po faktycznym powrocie: późny lunch na statku lub bezpośrednio w porcie",
+      "15:15–15:45 — Opcjonalny spacer w kompleksie portowym, tylko jeśli wycieczka wróciła punktualnie",
+      "15:45–16:00 — Wejście na statek (cel onboard do 16:00, wcześniej wg all-aboard)",
+      "Wieczorem — kolacja i odpoczynek; brak obowiązkowego show 16.12. Wizard of Oz jest 18.12, nie dzisiaj."
     ],
     "food": [
       [
         "A",
-        "Lokalne tacos / mała restauracja",
-        "wybieramy po trasie, bez resortowego pakietu",
-        "San Miguel de Cozumel, Quintana Roo, Mexico"
+        "Lunch na Icon",
+        "included; po faktycznym powrocie",
+        "Icon of the Seas"
       ],
       [
         "B",
-        "Lunch na Icon",
-        "jeśli nie trafimy na dobry lokalny moment",
-        "Icon of the Seas"
+        "Posiłek w kompleksie portowym",
+        "wyłącznie przy terminalu i z buforem",
+        ""
       ]
     ],
     "live": [
@@ -336,14 +368,15 @@ export const trip=[
       "Warunki morza",
       "Royal App"
     ],
-    "planb": "Po zakończeniu około 14:30 nie dokładamy drugiego dużego programu. Order history i anulowanie sprawdzamy tylko przed ewentualną zmianą.",
+    "planb": "Przed: bilet i zbiórka Royal; w trakcie: zostań z grupą; po wycieczce: onboard do 16:00 lub wcześniej wg all-aboard. Bez niezależnego transportu.",
     "maps": [
       [
-        "Port Cozumel",
+        "Orientacyjna mapa portu — terminal wg Royal",
         "Cozumel Cruise Port, Cozumel, Mexico",
         "walking"
       ]
-    ]
+    ],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-17",
@@ -351,13 +384,19 @@ export const trip=[
     "title": "Sea Day #2 — AQUA ACTION!",
     "theme": "Powtarzamy tylko to, co wygrało",
     "status": "READY",
-    "hard": "AQUA ACTION! 19:45 RESERVED • 1 h",
-    "now": "Rodzinny poranek",
-    "next": "Odpoczynek → spokojny dzień → AQUA ACTION! 19:45",
+    "hard": "AQUA ACTION! 19:45–20:45 • rezerwacja • kolacja 17:00–18:15",
+    "now": "Śniadanie → Chill Island / Thrill Island",
+    "next": "Lunch → AquaDome / Central Park → kolacja → show",
     "core": [
-      "Powtórka najlepszych rodzinnych atrakcji z pierwszego sea day",
-      "Czas rodzinny / odpoczynek",
-      "19:45 AQUA ACTION! — 1 h — rezerwacja potwierdzona"
+      "07:30–08:20 — Śniadanie przed tłumem",
+      "08:30–10:15 — Chill Island / Royal Bay i okolice Baby Bay",
+      "10:15–11:30 — Lost Dunes / spacer po Thrill Island bez zbędnego czekania",
+      "11:45–12:45 — Lunch bez zmiany końca statku",
+      "13:00–15:15 — AquaDome, rodzinne aktywności i krótki reset w kabinie",
+      "15:30–16:40 — Central Park i spokojna część statku",
+      "17:00–18:15 — Wczesna kolacja (MDR po potwierdzeniu Early; szybki posiłek included jako fallback)",
+      "19:00–19:30 — Dojście i miejsca wg zasad Royal.",
+      "19:45–20:45 — AQUA ACTION! — ZAREZERWOWANE dla całej trójki"
     ],
     "food": [
       [
@@ -378,8 +417,9 @@ export const trip=[
       "Showtimes",
       "Dining availability"
     ],
-    "planb": "Nie nadrabiamy atrakcji kosztem energii. Zachowujemy siły na zarezerwowany show 19:45.",
-    "maps": []
+    "planb": "Odpoczynek zamiast dodatków. Dojście 19:00–19:30 wg Royal. Late 19:30 nie jest potwierdzonym przydziałem; show można odpuścić.",
+    "maps": [],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-18",
@@ -387,26 +427,34 @@ export const trip=[
     "title": "Perfect Day at CocoCay + The Wizard of Oz",
     "theme": "Included family day",
     "status": "READY",
-    "hard": "CocoCay 07:00–17:00 • The Wizard of Oz 19:00 RESERVED • 1 h 40 min",
-    "now": "Harbor Beach / rodzinne strefy",
-    "next": "Plaża / rodzinne strefy → powrót → kolacja → The Wizard of Oz 19:00",
+    "hard": "CocoCay 07:00–17:00 • onboard cel 15:15 • pakowanie 15:15–16:45 • Wizard 19:00–20:40",
+    "now": "Rodzinne strefy CocoCay → lunch",
+    "next": "14:45 rozpocznij powrót → onboard 15:15 → pakowanie → posiłek 17:00 → Wizard 19:00",
     "core": [
-      "Spokojna plaża + rodzinne strefy CocoCay",
-      "Included lunch; bez płatnych dodatków jako default",
-      "19:00 The Wizard of Oz — Royal Theater — 1 h 40 min — rezerwacja potwierdzona"
+      "07:15–08:00 — Śniadanie i zejście po pierwszej fali",
+      "08:15–10:00 — Captain Jill’s Galleon i Splashaway Bay",
+      "10:00–11:45 — Chill Island: krótka plaża i zabawa w wodzie",
+      "12:00–13:00 — Lunch",
+      "13:00–14:00 — Przerwa od wody i słońca w cieniu",
+      "14:00–14:45 — Krótki spacer, pamiątki lub drugi kontakt z wodą blisko pomostu",
+      "14:45–15:15 — Powrót na statek; cel onboard 15:15, wcześniej wg all-aboard",
+      "15:15–16:45 — Prysznic i pakowanie bagażu na zejście; sprawdzić termin wystawienia walizek.",
+      "17:00–18:05 — Wczesny posiłek.",
+      "18:20–18:45 — Dojście i miejsca wg zasad Royal.",
+      "19:00–20:40 — The Wizard of Oz — Royal Theater — ZAREZERWOWANE"
     ],
     "food": [
       [
         "A",
-        "Snack Shack",
+        "Chill Grill / Skipper’s Grill",
         "included",
         "Perfect Day at CocoCay, Bahamas"
       ],
       [
         "B",
-        "Chill Grill",
-        "included",
-        "Perfect Day at CocoCay, Bahamas"
+        "Posiłek na statku",
+        "jeżeli wracamy wcześniej",
+        "Icon of the Seas"
       ]
     ],
     "live": [
@@ -414,14 +462,15 @@ export const trip=[
       "Pogoda",
       "All aboard"
     ],
-    "planb": "Wracamy ze spokojnym buforem. Jeśli dzień na wyspie się przeciągnie, skracamy ostatni blok na CocoCay; show 19:00 pozostaje zarezerwowany.",
+    "planb": "Na wyspie wracaj wcześniej przy opóźnieniu lub zmęczeniu. Cel onboard 15:15 lub wcześniej wg all-aboard; po wejściu pakowanie i posiłek, show jeśli rodzina gotowa.",
     "maps": [
       [
         "CocoCay",
         "Perfect Day at CocoCay, Bahamas",
         "walking"
       ]
-    ]
+    ],
+    "timeNote": "Czas statku. Zbiórka i all-aboard wg Royal mają pierwszeństwo. Powrót: wcześniejszy z celu w planie i 30 min przed aktualnym all-aboard."
   },
   {
     "date": "2026-12-19",
@@ -429,14 +478,16 @@ export const trip=[
     "title": "Miami po rejsie — YOTELPAD + Frost Science",
     "theme": "Lekki dzień po zejściu ze statku",
     "status": "READY • HOTEL APPROVED",
-    "hard": "Icon przypływa 06:00 • baza: YOTELPAD Miami • Frost jest głównym blokiem dnia",
-    "now": "PortMiami → YOTELPAD (luggage drop) → Frost Science",
-    "next": "Frost → YOTELPAD / odpoczynek → lokalna kolacja",
+    "hard": "Przypłynięcie 06:00 wg planu • zejście wg slotu Royal • bagaż przed Frost • check-in od 15:00",
+    "now": "Zejście wg Royal → odbiór bagaży → YOTELPAD",
+    "next": "Frost 10:30–14:00 warunkowo → lunch → check-in 15:00",
     "core": [
-      "Luggage drop w YOTELPAD",
-      "Frost Science: akwarium + 1 planetarium",
-      "Po muzeum check-in / reset",
-      "Wieczorem lokalna kolacja blisko YOTELPAD"
+      "06:30–08:00 — Śniadanie i gotowość do zejścia; wyjście zależy od przydzielonego slotu",
+      "08:00–10:00 — Zejście, odbiór bagaży, transfer do YOTELPAD Miami (227 NE 2nd St) i luggage drop; godziny zależne od slotu",
+      "10:30–14:00 — Phillip and Patricia Frost Museum of Science, warunkowo po odłożeniu bagażu; skrócić przy opóźnionym zejściu",
+      "14:00–15:00 — Lunch / powrót do YOTELPAD",
+      "15:00–16:30 — Check-in i reset; wcześniej tylko po potwierdzeniu",
+      "17:00–18:30 — Lokalna kolacja blisko hotelu"
     ],
     "food": [
       [
@@ -457,14 +508,15 @@ export const trip=[
       "Uber",
       "Pogoda"
     ],
-    "planb": "Jeśli zejście ze statku się przeciąga: skracamy Frost / lunch, nie dokładamy kolejnej dzielnicy.",
+    "planb": "Najpierw bagaż; przy opóźnieniu lub braku przechowalni skróć albo pomiń Frost. Check-in wcześniej tylko po potwierdzeniu.",
     "maps": [
       [
         "Frost Science",
         "Phillip and Patricia Frost Museum of Science, 1101 Biscayne Blvd, Miami, FL",
         "transit"
       ]
-    ]
+    ],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   },
   {
     "date": "2026-12-20",
@@ -472,15 +524,18 @@ export const trip=[
     "title": "Downtown / Brickell + wylot",
     "theme": "Bardzo lekki ostatni dzień",
     "status": "HARD",
-    "hard": "Lot 19:35 • cel MIA około 16:00 • baza do wyjazdu: YOTELPAD",
-    "now": "Śniadanie Vela → checkout → Downtown / Brickell",
-    "next": "Krótki spacer / celowane zakupy → lunch → bagaże → MIA",
+    "hard": "WYLOT 19:35 • wyjazd cel 14:30 • terminal MIA cel 15:30–16:00 • 16:35 minimalny próg 3h, nie cel",
+    "now": "Śniadanie → checkout → jeden lekki klaster",
+    "next": "Lunch do 13:30 → bagaże do 14:15 → wyjazd 14:30 → MIA",
     "core": [
-      "Śniadanie w Vela w YOTELPAD",
-      "Checkout + luggage hold",
-      "Bayfront / Downtown albo Brickell City Centre — tylko jeden klaster",
-      "Powrót po bagaże",
-      "Wyjazd na MIA około 15:30–16:00"
+      "07:30–09:00 — Śniadanie w Vela w YOTELPAD (wliczenie wg rezerwacji)",
+      "09:30–10:00 — Check-out i luggage hold w YOTELPAD",
+      "10:00–12:30 — Jeden lekki klaster: Bayfront/Bayside albo Brickell City Centre",
+      "12:30–13:30 — Lokalny lunch",
+      "13:30–14:15 — Powrót po bagaże i ostatni reset",
+      "14:30 — Docelowy wyjazd na MIA; nie później niż 15:00 bez potwierdzonego krótkiego dojazdu. Cel: terminal odlotów 15:30–16:00; 16:35 to minimalny próg 3 h przed lotem, nie cel.",
+      "19:35 — Wylot Miami → Gdańsk, LOT, 1 przesiadka",
+      "21.12, 14:10 — Planowany przylot do Gdańska (czas lokalny; wg rezerwacji)"
     ],
     "food": [
       [
@@ -502,21 +557,22 @@ export const trip=[
       "MIA status",
       "Pogoda"
     ],
-    "planb": "Nie dokładamy Everglades, Key Biscayne ani odległej atrakcji. Jeśli transport publiczny wygląda słabo: Uber Car Seat.",
+    "planb": "Przy słabym LIVE lub problemie z bagażem skróć lunch/zakupy i wyjedź wcześniej; nie później niż 15:00 bez potwierdzonego krótkiego dojazdu. Po dotarciu do MIA odprawa, kontrola i gate.",
     "maps": [
       [
         "MIA",
         "Miami International Airport, Miami, FL",
         "transit"
       ]
-    ]
+    ],
+    "timeNote": "Godziny lokalne. Transfery i wyjście z terminalu: cele orientacyjne, nie gwarancja."
   }
 ];
 
 export const decisionAlerts={
   "2026-12-09": [
     {
-      "id": "mia-arrival-wynwood",
+      "id": "mia-arrival-wynwood:093",
       "level": "yellow",
       "title": "MIA → Wynwood: sprawdź transfer i wejście",
       "text": "Nowa baza ustalona; dokładny adres prywatnie.",
@@ -527,7 +583,7 @@ export const decisionAlerts={
   ],
   "2026-12-10": [
     {
-      "id": "g20-beach",
+      "id": "g20-beach:093",
       "level": "yellow",
       "title": "G20: South Beach warunkowo",
       "text": "Utrudnienia i objazdy 10–16 XII.",
@@ -538,36 +594,36 @@ export const decisionAlerts={
   ],
   "2026-12-11": [
     {
-      "id": "g20-havana",
+      "id": "g20-havana:093",
       "level": "yellow",
       "title": "G20: Little Havana / Vizcaya",
       "text": "Vizcaya tylko przy dobrej energii i działającym transporcie.",
-      "action": "Przed wyjściem sprawdź ruch. Po lunchu ponownie oceń Vizcaya. Pakowanie i transfer na jutro mają pierwszeństwo.",
+      "action": "Jeśli nie można dotrzeć do Vizcaya do 13:45, wróć do Wynwood; pakowanie 17:00–18:00.",
       "url": "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388",
       "source": "Miami-Dade / Miami Beach"
     }
   ],
   "2026-12-12": [
     {
-      "id": "g20-port",
+      "id": "g20-port:093",
       "level": "red",
       "title": "G20: dodatkowy bufor do PortMiami",
-      "text": "Cel wyjazdu 09:30–10:00; możliwe opóźnienia.",
+      "text": "Cel wyjazdu 09:30; jeśli LIVE słaby, nawet 09:00.",
       "action": "11 XII potwierdź dostępność transferu z fotelikiem. 12 XII rano sprawdź ruch, Royal App, terminal i slot; rusz wcześniej przy problemach.",
       "url": "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388",
       "source": "Miami-Dade / Miami Beach"
     },
     {
-      "id": "port-terminal",
+      "id": "port-terminal:093",
       "level": "red",
       "title": "Embarkation: terminal + arrival slot",
       "text": "Przed wyjazdem sprawdź Royal App i terminal PortMiami. To HARD dependency.",
-      "action": "Dopiero potem zamawiamy Uber Car Seat / transfer.",
+      "action": "Sprawdź terminal i aktualny slot; zapewnij transfer z fotelikiem przed dniem rejsu.",
       "url": "https://www.miamidade.gov/portmiami/cruise-terminals.page",
       "source": "PortMiami"
     },
     {
-      "id": "headliner-day1",
+      "id": "headliner-day1:093",
       "level": "yellow",
       "title": "Headliner Showtime 19:15 — rezerwacja potwierdzona",
       "text": "Royal Theater, Deck 4 Forward • 50 min. Drzwi otwierają się 45 min przed rozpoczęciem.",
@@ -578,7 +634,7 @@ export const decisionAlerts={
   ],
   "2026-12-13": [
     {
-      "id": "starburst-day2",
+      "id": "starburst-day2:093",
       "level": "yellow",
       "title": "STARBURST 19:00 — rezerwacja potwierdzona",
       "text": "Day 2 • 50 min. Godzinę i venue sprawdź ponownie w Royal App w dniu rejsu.",
@@ -589,40 +645,40 @@ export const decisionAlerts={
   ],
   "2026-12-14": [
     {
-      "id": "exc-costa-reserved",
+      "id": "exc-costa-reserved:093",
       "level": "red",
       "title": "Chacchoben 08:30 — Royal SHOREX zarezerwowany",
-      "text": "4 h • $110.99 za płacącego gościa • dziecko $0 • benchmark rodziny $221.98.",
-      "action": "Order history i cancellation terms sprawdzamy tylko przed ewentualną zmianą rezerwacji.",
+      "text": "4 h • $110.99 za płacącego gościa • dziecko $0 • benchmark rodziny (6.11; nie kwota zapłacona) $221.98.",
+      "action": "Bilet Royal: meeting point i czas statku; po wycieczce onboard cel 15:00 lub wcześniej wg all-aboard.",
       "url": "https://www.royalcaribbean.com/booked",
       "source": "Royal / Cruise Planner"
     }
   ],
   "2026-12-15": [
     {
-      "id": "exc-roatan-reserved",
+      "id": "exc-roatan-reserved:093",
       "level": "red",
       "title": "Roatán 08:00 — Royal SHOREX zarezerwowany",
-      "text": "Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour • 3 h • $126.99 za płacącego gościa • dziecko $0 • benchmark rodziny $253.98.",
-      "action": "Order history i cancellation terms sprawdzamy tylko przed ewentualną zmianą.",
+      "text": "Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour • 3 h • $126.99 za płacącego gościa • dziecko $0 • benchmark rodziny (6.11; nie kwota zapłacona) $253.98.",
+      "action": "Bilet Royal: meeting point i czas statku; po wycieczce onboard cel 13:30 lub wcześniej wg all-aboard.",
       "url": "https://www.royalcaribbean.com/booked",
       "source": "Royal / Cruise Planner"
     }
   ],
   "2026-12-16": [
     {
-      "id": "cozumel-reserved",
+      "id": "cozumel-reserved:093",
       "level": "red",
       "title": "Cozumel 09:30 — Royal SHOREX zarezerwowany",
-      "text": "Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape • 5 h • $57.99 za płacącego dorosłego • dziecko $0 • benchmark rodziny $115.98.",
-      "action": "Order history i cancellation terms sprawdzamy tylko przed ewentualną zmianą.",
+      "text": "Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape • 5 h • $57.99 za płacącego dorosłego • dziecko $0 • benchmark rodziny (6.11; nie kwota zapłacona) $115.98.",
+      "action": "Bilet Royal: meeting point i czas statku; po wycieczce onboard cel 16:00 lub wcześniej wg all-aboard.",
       "url": "https://www.royalcaribbean.com/booked",
       "source": "Royal / Cruise Planner"
     }
   ],
   "2026-12-17": [
     {
-      "id": "aqua-action-day6",
+      "id": "aqua-action-day6:093",
       "level": "yellow",
       "title": "AQUA ACTION! 19:45 — rezerwacja potwierdzona",
       "text": "Day 6 • 1 h. Godzinę i venue sprawdź ponownie w Royal App w dniu rejsu.",
@@ -633,7 +689,16 @@ export const decisionAlerts={
   ],
   "2026-12-18": [
     {
-      "id": "wizard-day7",
+      "id": "cococay-return-audit:093",
+      "level": "red",
+      "title": "CocoCay: powrót i pakowanie",
+      "text": "Onboard cel 15:15, aktualny all-aboard ma pierwszeństwo.",
+      "action": "Sprawdź czas statku i termin wystawienia walizek; przy opóźnieniu pomiń spacer.",
+      "url": "https://www.royalcaribbean.com/booked",
+      "source": "Royal"
+    },
+    {
+      "id": "wizard-day7:093",
       "level": "yellow",
       "title": "The Wizard of Oz 19:00 — rezerwacja potwierdzona",
       "text": "Day 7 • Royal Theater • 1 h 40 min.",
@@ -644,22 +709,22 @@ export const decisionAlerts={
   ],
   "2026-12-19": [
     {
-      "id": "disembark-hotel",
+      "id": "disembark-hotel:093",
       "level": "yellow",
       "title": "Disembarkation: YOTELPAD + luggage drop",
       "text": "YOTELPAD to potwierdzona baza; sprawdź luggage drop.",
-      "action": "Po zejściu najpierw bagaże, potem Frost Science.",
+      "action": "Najpierw bagaż; Frost po luggage drop. Check-in od 15:00.",
       "url": "https://www.google.com/maps",
       "source": "Maps"
     }
   ],
   "2026-12-20": [
     {
-      "id": "mia-return",
+      "id": "mia-return:093",
       "level": "red",
       "title": "Powrót na MIA: sprawdź LIVE trasę i czas",
-      "text": "Cel to lotnisko około 16:00; baza YOTELPAD.",
-      "action": "Publiczny transport jako baseline; Uber Car Seat jako fallback.",
+      "text": "Wyjazd 14:30; terminal MIA 15:30–16:00; 16:35 minimalny próg 3h, nie cel.",
+      "action": "Skróć program przy utrudnieniach; sprawdź dojazd i fotelik, odbierz bagaże i jedź na MIA.",
       "url": "https://www.miamidade.gov/global/transportation/home.page",
       "source": "Miami-Dade"
     }
@@ -673,10 +738,10 @@ export const routeProfiles={
     "primary_label": "🏨 Adres w prywatnym planie",
     "return": "Wynwood, Miami, FL",
     "offline": [
-      "MIA → transfer z fotelikiem preferowany po locie.",
-      "Alternatywa: MIA Mover → Metrorail Orange Line → Government Center → Metrobus 2; LIVE.",
-      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
-      "Po check-inie kolacja pieszo i sen."
+      "17:35 lądowanie; orientacyjne wyjście 19:00–20:00.",
+      "Transfer z fotelikiem preferowany; alternatywnie MIA Mover → Metrorail Orange Line → Government Center → Metrobus 2, LIVE.",
+      "Cel dotarcia orientacyjnie 20:00–21:30; adres i wejście prywatnie.",
+      "Po dotarciu posiłek i sen."
     ],
     "pills": [
       "WYNWOOD",
@@ -693,11 +758,10 @@ export const routeProfiles={
     "primary_label": "🏖 South Pointe",
     "return": "Wynwood, Miami, FL",
     "offline": [
-      "Śniadanie lokalnie; sprawdź G20 w obu kierunkach.",
-      "Wynwood Trolley do Omni, dalej autobus wg LIVE.",
-      "South Pointe → plaża → Ocean Drive; powrót 15:00–17:00.",
-      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
-      "Przy >75 min lub objazdach: Wynwood pieszo."
+      "G20: sprawdź oba kierunki; >75 min / objazdy → Wynwood pieszo.",
+      "08:30–10:00 dojazd; Wynwood Trolley do Omni, dalej wg LIVE.",
+      "10:00–15:00 South Pointe, plaża, Art Deco i lunch.",
+      "15:00 rozpocznij powrót, cel Wynwood do 17:00. Adres prywatnie."
     ],
     "pills": [
       "SOUTH BEACH CONDITIONAL",
@@ -712,11 +776,10 @@ export const routeProfiles={
     "primary_label": "🇨🇺 Calle Ocho",
     "return": "Wynwood, Miami, FL",
     "offline": [
-      "Śniadanie w Wynwood.",
-      "Metrobus 2 do Government Center, dalej wg LIVE do Calle Ocho.",
-      "Vizcaya tylko jeśli energia i transport pozwalają.",
-      "Powrót 15:30–17:30, pakowanie.",
-      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu."
+      "Metrobus 2 do Government Center, dalej wg LIVE.",
+      "Lunch do 12:45; przejazd 12:45–13:45 tylko jeśli można dotrzeć do Vizcaya.",
+      "Vizcaya 13:45–15:15 warunkowo.",
+      "Powrót 15:15–17:00; pakowanie 17:00–18:00."
     ],
     "pills": [
       "CALLE OCHO",
@@ -732,29 +795,28 @@ export const routeProfiles={
     "primary_label": "⚓ PortMiami",
     "return": "PortMiami, Miami, FL",
     "offline": [
-      "Śniadanie i check-out roboczo do 09:30 (limit 11:00).",
-      "Sprawdź Royal App: terminal i slot 11:30–12:00; G20 LIVE.",
-      "Transfer z fotelikiem, wyjazd 09:30–10:00, wcześniej przy utrudnieniach.",
-      "DAY-1 BAG zostaje z Wami.",
-      "Headliner 19:15, Royal Theater – Deck 4 Forward."
+      "11.12 potwierdź transfer z fotelikiem i przygotuj bagaż.",
+      "Check-out do 09:30, przy słabym LIVE wcześniej; wyjazd 09:30, w razie potrzeby 09:00.",
+      "Sprawdź terminal i slot 11:30–12:00 w Royal; cel terminal 10:30–11:00.",
+      "Po wejściu muster; kolacja 17:00–18:10, dojście 18:30–18:55, show 19:15."
     ],
     "pills": [
+      "DEPART 09:30",
       "G20 LIVE",
-      "TERMINAL LIVE",
-      "EARLY TRANSFER",
+      "TERMINAL / SLOT",
       "HEADLINER 19:15"
     ]
   },
   "2026-12-13": {
     "anchor": "Icon of the Seas",
     "primary": "walking",
-    "primary_label": "🚢 Royal / showtimes",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Icon of the Seas",
     "offline": [
-      "Surfside jest rodzinną bazą.",
-      "Adventure Ocean jest opcją, nie obowiązkiem.",
-      "19:00 STARBURST — rezerwacja potwierdzona, 50 min.",
-      "Dining dopasowujemy do show i bieżącej energii."
+      "Surfside 08:30–11:15; lunch 11:30–12:30.",
+      "Central Park 12:45–15:00; Adventure Ocean 15:15–16:30 opcjonalnie.",
+      "Kolacja 17:00–18:10 (Early preferencja, przydział LIVE).",
+      "Dojście 18:30–18:45; STARBURST 19:00–19:50."
     ],
     "pills": [
       "SURFSIDE",
@@ -766,67 +828,67 @@ export const routeProfiles={
   "2026-12-14": {
     "anchor": "Costa Maya Cruise Port, Mahahual, Mexico",
     "primary": "walking",
-    "primary_label": "🗿 Costa Maya",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Costa Maya Cruise Port, Mahahual, Mexico",
     "offline": [
-      "Royal SHOREX: Chacchoben Mayan Ruins — 08:30, 4 h, RESERVED.",
-      "Aktualnie $110.99 za płacącego gościa; dziecko $0; 2 dorosłych = $221.98.",
-      "Meeting point i instrukcje z Royal App / biletu mają pierwszeństwo.",
-      "Po powrocie zachowujemy spokojny bufor przed 17:00."
+      "Meeting point z biletu Royal; nie zakładaj samodzielnego zejścia.",
+      "08:30–12:30 Chacchoben Mayan Ruins — RESERVED, czas statku.",
+      "Po faktycznym powrocie posiłek/spacer tylko w porcie.",
+      "Cel onboard 15:00 lub wcześniej wg all-aboard; odpłynięcie 17:00. Opóźnienie zgłoś przewodnikowi."
     ],
     "pills": [
-      "RESERVED",
+      "ROYAL SHOREX",
       "08:30",
-      "4 H",
-      "$221.98"
+      "ONBOARD 15:00",
+      "ALL-ABOARD LIVE"
     ]
   },
   "2026-12-15": {
     "anchor": "Coxen Hole Cruise Port, Roatan, Honduras",
     "primary": "walking",
-    "primary_label": "🌿 Roatán",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Coxen Hole Cruise Port, Roatan, Honduras",
     "offline": [
-      "Royal SHOREX: Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour — 08:00, 3 h, RESERVED.",
-      "Aktualnie $126.99 za płacącego gościa; dziecko $0; 2 dorosłych = $253.98.",
-      "Meeting point i instrukcje z Royal App / biletu mają pierwszeństwo.",
-      "Po zakończeniu około 11:00 zostawiamy elastyczność; odpłynięcie 16:00."
+      "Meeting point z biletu Royal; nie zakładaj samodzielnego zejścia.",
+      "08:00–11:00 Accessible Chocolate Factory, Monkey & Sloth Park, and Scenic Tour — RESERVED, czas statku.",
+      "Po faktycznym powrocie posiłek/spacer tylko w porcie.",
+      "Cel onboard 13:30 lub wcześniej wg all-aboard; odpłynięcie 16:00. Opóźnienie zgłoś przewodnikowi."
     ],
     "pills": [
-      "RESERVED",
+      "ROYAL SHOREX",
       "08:00",
-      "3 H",
-      "$253.98"
+      "ONBOARD 13:30",
+      "ALL-ABOARD LIVE"
     ]
   },
   "2026-12-16": {
     "anchor": "Cozumel Cruise Port, Cozumel, Mexico",
     "primary": "walking",
-    "primary_label": "🚢 Port Cozumel",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Cozumel Cruise Port, Cozumel, Mexico",
     "offline": [
-      "Royal SHOREX: Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape — 09:30, 5 h, RESERVED.",
-      "Aktualnie $57.99 za płacącego dorosłego; dziecko $0; 2 dorosłych = $115.98.",
-      "Meeting point i instrukcje z Royal App / biletu mają pierwszeństwo.",
-      "Po zakończeniu około 14:30 zostawiamy czas na prosty posiłek i powrót; odpłynięcie 18:00."
+      "Meeting point z biletu Royal; nie zakładaj samodzielnego zejścia.",
+      "09:30–14:30 Best of Cozumel: Scenic Open Top Bus, Mayan Heritage & Beach Escape — RESERVED, czas statku.",
+      "Po faktycznym powrocie posiłek/spacer tylko w porcie.",
+      "Cel onboard 16:00 lub wcześniej wg all-aboard; odpłynięcie 18:00. Opóźnienie zgłoś przewodnikowi."
     ],
     "pills": [
-      "RESERVED",
+      "ROYAL SHOREX",
       "09:30",
-      "5 H",
-      "$115.98"
+      "ONBOARD 16:00",
+      "ALL-ABOARD LIVE"
     ]
   },
   "2026-12-17": {
     "anchor": "Icon of the Seas",
     "primary": "walking",
-    "primary_label": "🎭 Royal / showtimes",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Icon of the Seas",
     "offline": [
-      "Powtarzamy tylko atrakcje, które faktycznie wygrały pierwszy sea day.",
-      "Rodzinny odpoczynek ma pierwszeństwo przed checklistą.",
-      "19:45 AQUA ACTION! — rezerwacja potwierdzona, 1 h.",
-      "Dining i resztę aktywności dopasowujemy do show."
+      "Chill Island / Thrill Island 08:30–11:30.",
+      "AquaDome 13:00–15:15, Central Park 15:30–16:40.",
+      "Kolacja 17:00–18:15; posiłek included jeśli Early nieprzydzielone.",
+      "Dojście 19:00–19:30; AQUA ACTION! 19:45–20:45."
     ],
     "pills": [
       "REST",
@@ -838,19 +900,18 @@ export const routeProfiles={
   "2026-12-18": {
     "anchor": "Perfect Day at CocoCay, Bahamas",
     "primary": "walking",
-    "primary_label": "🏝 CocoCay",
+    "primary_label": "🚢 Royal / bilet i czas statku",
     "return": "Perfect Day at CocoCay, Bahamas",
     "offline": [
-      "Default na CocoCay: bez płatnego Thrill Waterpark, cabany i Coco Beach Club.",
-      "Spokojna plaża + rodzinne strefy są wystarczającym CORE; korzystamy z included dining.",
-      "Wracamy na statek z zapasem, żeby spokojnie przygotować się na wieczór.",
-      "19:00 The Wizard of Oz — Royal Theater — RESERVED, 1 h 40 min."
+      "08:15–14:45 rodzinne strefy, plaża, lunch; bez płatnych dodatków.",
+      "14:45 rozpocznij powrót na statek; onboard do 15:15 lub wcześniej wg all-aboard.",
+      "15:15–16:45 prysznic i pakowanie; termin wystawienia walizek wg Royal.",
+      "17:00–18:05 posiłek; dojście 18:20–18:45; Wizard 19:00–20:40."
     ],
     "pills": [
-      "COCOCAY INCLUDED",
-      "WIZARD 19:00",
-      "RESERVED",
-      "1H40"
+      "ONBOARD 15:15",
+      "PACKING",
+      "WIZARD 19:00"
     ]
   },
   "2026-12-19": {
@@ -859,11 +920,10 @@ export const routeProfiles={
     "primary_label": "🔬 Frost Science",
     "return": "YOTELPAD Miami, 227 NE 2nd St, Miami, FL 33132",
     "offline": [
-      "PortMiami → YOTELPAD: najpierw luggage drop.",
-      "YOTELPAD jest bazą 19–20 XII; Frost jest głównym blokiem dnia.",
-      "Frost: dziecko 3 lata ma bezpłatne wejście według aktualnej polityki; planetarium rezerwujemy onsite.",
-      "Po muzeum wracamy do YOTELPAD na check-in / reset.",
-      "Wieczorem nie dokładamy dalekiej dzielnicy."
+      "06:30–08:00 gotowość do zejścia; slot Royal ma pierwszeństwo.",
+      "08:00–10:00 orientacyjnie zejście, odbiór bagaży, transfer i luggage drop.",
+      "Frost 10:30–14:00 warunkowo po odłożeniu bagażu.",
+      "14:00–15:00 lunch/powrót; check-in 15:00–16:30; kolacja 17:00–18:30."
     ],
     "pills": [
       "YOTELPAD APPROVED",
@@ -873,22 +933,21 @@ export const routeProfiles={
     ]
   },
   "2026-12-20": {
-    "anchor": "Brickell City Centre, 701 S Miami Ave, Miami, FL 33131",
+    "anchor": "Miami International Airport, Miami, FL",
     "primary": "transit",
-    "primary_label": "🛍 Brickell / Downtown",
+    "primary_label": "✈ MIA — terminal odlotów",
     "return": "Miami International Airport, Miami, FL",
     "offline": [
-      "Śniadanie w Vela, checkout i luggage hold w YOTELPAD.",
-      "Wybieramy jeden lekki klaster: Bayfront/Bayside albo Brickell City Centre.",
-      "Brickell City Centre 20 XII ma opublikowane holiday hours 10:00–20:00; limit zakupów 60–90 min.",
-      "Wracamy po bagaże i celujemy w wyjazd na MIA około 15:30–16:00.",
-      "Transit backup: Government Center → Green Line northbound w kierunku Palmetto → Earlington Heights → Orange Line Airport Shuttle."
+      "Śniadanie 07:30–09:00; checkout 09:30–10:00 i przechowanie bagażu.",
+      "Jeden klaster 10:00–12:30, lunch do 13:30, bagaże do 14:15.",
+      "Cel wyjazdu 14:30, terminal MIA 15:30–16:00; 16:35 nie jest celem.",
+      "Weekendowy transit: Government Center → Green → Earlington Heights → Orange Airport Shuttle → MIA Mover. Przy słabym LIVE wcześniej transfer z fotelikiem."
     ],
     "pills": [
-      "YOTELPAD",
-      "ONE CLUSTER",
-      "SHOP SMART",
-      "MIA ~16:00"
+      "DEPART 14:30",
+      "MIA 15:30–16:00",
+      "FLIGHT 19:35",
+      "LIVE"
     ]
   }
 };
@@ -898,11 +957,11 @@ export const hotels={
     "name": "YOTELPAD Miami",
     "short": "YOTELPAD",
     "stay": "19–20 XII",
-    "status": "APPROVED • REFUNDABLE",
+    "status": "POTWIERDZONY",
     "address": "227 NE 2nd St, Miami, FL 33132",
     "breakfast": "Vela • 7:00–11:00",
     "transit": "First Street / Downtown Metromover; Bayside 5 min pieszo według hotelu",
-    "strategy": "Baza pod Frost, Downtown, Bayfront i ostatni dzień bez samochodu."
+    "strategy": "Check-in od 15:00, wcześniej tylko po potwierdzeniu; luggage hold przed Frost i po checkout wg rezerwacji."
   },
   "wynwood": {
     "name": "Nocleg w Wynwood",
@@ -991,9 +1050,9 @@ export const guideExtras={
       "Zoo Lights działa 11 XII 18:30–22:00, ale Zoo Miami jest daleko na południu; odrzucamy jako zbyt duży dodatkowy transfer."
     ],
     "tips": [
-      "Metrobus 2 do Government Center; kolejne połączenia LIVE.",
-      "Vizcaya 09:30–16:30 (poza wtorkami); pomiń przy utrudnieniach lub zmęczeniu.",
-      "Wynwood tylko pieszo, pakowanie przed rejsem."
+      "Metrobus 2 do Government Center, kolejne połączenia LIVE.",
+      "Vizcaya 13:45–15:15 tylko jeśli dojazd do 13:45 jest realny.",
+      "Powrót 15:15–17:00; pakowanie 17:00–18:00."
     ],
     "shopping": [
       "Tylko lista potrzeb w pobliżu noclegu."
@@ -1029,7 +1088,8 @@ export const guideExtras={
     ],
     "events": [],
     "tips": [
-      "11 XII potwierdź transfer z odpowiednim fotelikiem. 12 XII rano sprawdź G20, terminal i slot; wyjazd 09:30–10:00 lub wcześniej."
+      "11 XII potwierdź transfer z fotelikiem. 12 XII rano sprawdź G20, terminal i slot; wyjazd cel 09:30, przy słabym LIVE 09:00.",
+      "Early to preferencja; posiłek included jako fallback."
     ],
     "shopping": [
       "Ostatnie zakupy tylko brakujące rzeczy z krótkiej listy. Żadnego mall detour."
@@ -1061,8 +1121,8 @@ export const guideExtras={
       "Frost Laser Evening od 19:00 — opcjonalny bonus po odpoczynku; nie jest częścią baseline."
     ],
     "tips": [
-      "Bilety Frost warto kupić z wyprzedzeniem; planetarium wybiera się na miejscu i miejsca są first-come-first-served.",
-      "Po Frost wracamy do YOTELPAD. Kolacja blisko hotelu: Bali Cafe albo prosty Urban Pizza."
+      "Frost tylko po odłożeniu bagażu; planetarium wg dostępności.",
+      "Check-in od 15:00, wcześniej tylko po potwierdzeniu."
     ],
     "shopping": [
       "Bayside jest dobre na szybki spacer i pamiątki, ale nie traktujemy go jako miejsca na duże zakupy."
@@ -1097,9 +1157,9 @@ export const guideExtras={
       "Brickell City Centre ma opublikowane na 20 XII holiday hours 10:00–20:00 — nam i tak wystarczy 60–90 min."
     ],
     "tips": [
-      "Zakupy z listą: Brickell City Centre. Pamiątki / waterfront: Bayside. Luxury browsing: Design District tylko jeśli mamy konkretny cel.",
-      "Nie jedziemy do odległego outletu bez listy konkretnych produktów i realnej oszczędności przewyższającej koszt/czas transportu.",
-      "O 15:30–16:00 kończymy miasto niezależnie od tego, jak dobrze idzie dzień."
+      "Jeden klaster; lunch do 13:30, bagaże do 14:15.",
+      "Wyjazd 14:30, terminal MIA 15:30–16:00; 16:35 minimalny próg 3h, nie cel.",
+      "Przy słabym LIVE skróć program i wyjedź wcześniej."
     ],
     "shopping": [
       "Najpierw sprawdź ceny online przed wejściem do sklepu; uwzględnij 7% podatku.",

@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
-<title>Miami + Icon 2026 — Mobile Guide v0.9.2</title>
+<title>Miami + Icon 2026 — Mobile Guide v0.9.3</title>
 </head>
 <body>
 <div id="netBadge" class="netbadge">● ONLINE</div>
@@ -25,10 +25,10 @@
 
 <div class="wrap">
   <section class="hero" id="home">
-    <div class="kicker">MIAMI + ICON OF THE SEAS • 9–20 XII 2026</div>
+    <div class="kicker">MIAMI + ICON OF THE SEAS • 9–20 XII 2026 • powrót do Gdańska 21 XII</div>
     <h1>Mobile Guide</h1>
     <div class="muted">OFFLINE plan + szybkie linki LIVE. Bez mikrostopów, bez przeładowania.</div>
-    <div class="status">● WORKING PLAN V0.9.2 • WYNWOOD / G20</div>
+    <div class="status">● WORKING PLAN V0.9.3 • AUDYT 12 DNI / PLAN B</div>
   </section>
 
   <section class="card">
@@ -36,7 +36,7 @@
     <div class="small">
       <b>Miami:</b> transport publiczny + chodzenie są podstawą planu; Uber Car Seat / transfer z fotelikiem jest fallbackiem, gdy przejazd drogowy ma sens.<br>
       <b>9 XII:</b> baza Wynwood; adres prywatnie, transfer z fotelikiem lub transit LIVE.<br>
-      <b>20 XII:</b> transit backup: Government Center → Green Line northbound w kierunku Palmetto → Earlington Heights → Orange Line Airport Shuttle → MIA.<br>
+      <b>20 XII:</b> wyjazd 14:30, terminal MIA 15:30–16:00, lot 19:35. Transit backup: Government Center → Green Line northbound w kierunku Palmetto → Earlington Heights → Orange Line Airport Shuttle → MIA Mover → terminal.<br>
       <b>Metromover:</b> darmowy downtown connector; status i realne czasy sprawdzamy LIVE.
     </div>
   </section>
@@ -46,8 +46,8 @@
     <ul class="core">
       <li><b>Hotele:</b> Wynwood 9–12 XII (dokładny adres prywatnie), YOTELPAD 19–20 XII potwierdzony. G20 10–16 XII: sprawdź LIVE, 12 XII wcześniejszy transfer.</li>
       <li><b>Miami transport:</b> publiczny transport jako baza; Uber Car Seat / transfer z fotelikiem tylko gdy potrzebny i dostępny. Lekki wózek jedzie z nami.</li>
-      <li><b>Dining:</b> aplikacja Royal pokazuje Early 5:00 PM oraz waitlistę Late (MY TIME). Nie traktujemy wcześniejszego Late 19:30 jako aktualnego stanu.</li>
-      <li><b>Port excursions:</b> Royal SHOREX są zarezerwowane w Costa Maya, Roatán i Cozumel. Dziecko $0; płatne są 2 osoby dorosłe. Bieżący benchmark trzech wycieczek: $591.94.</li>
+      <li><b>Dining:</b> preferencja Early 17:00 + waitlista Late (MY TIME), nie potwierdzony przydział. Posiłek included jako fallback. Nie traktujemy wcześniejszego Late 19:30 jako aktualnego stanu.</li>
+      <li><b>Port excursions:</b> Royal SHOREX są zarezerwowane w Costa Maya, Roatán i Cozumel. Dziecko $0; płatne są 2 osoby dorosłe. Benchmark z 6.11: $591.94 (nie kwota faktycznie zapłacona). Zbiórki wg biletu; godziny wg czasu statku.</li>
     </ul>
   </section>
 
@@ -109,6 +109,9 @@
     <label for="planbDay"><b>Którego dnia dotyczy zmiana?</b></label>
     <select id="planbDay" class="dayselect"></select>
 
+    <label for="planbPhase"><b>Na jakim etapie jesteście?</b></label>
+    <select id="planbPhase" aria-label="Aktualny etap podróży"></select>
+    <p class="small">Wybierz faktyczny etap; aplikacja nie zna Twojej pozycji ani stanu odprawy/wycieczki.</p>
     <h3>Jak wyglądamy?</h3>
     <select id="energy">
       <option value="good">🙂 dobra energia</option>
@@ -116,13 +119,14 @@
       <option value="low">🫠 koniec baterii</option>
     </select>
 
-    <h3>Ile jeszcze chcemy działać?</h3>
+    <h3>Ile czasu chcemy przeznaczyć na opcjonalne atrakcje?</h3>
     <select id="timeleft">
       <option value="30">30 min</option>
       <option value="60">około 1 h</option>
       <option value="120">2 h lub więcej</option>
     </select>
 
+    <p class="small">Energia i czas opcjonalny nie zmieniają terminów lotu, zbiórek, wejścia na statek ani all-aboard. Czas statku i instrukcje Royal mają pierwszeństwo.</p>
     <button class="btn green full" style="margin-top:12px" id="replanBtn">Pokaż Plan B dla tego dnia</button>
     <div id="result" role="status" aria-live="polite"></div>
   </div>
