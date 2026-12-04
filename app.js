@@ -125,7 +125,7 @@ function guideHtml(d){
 }
 function localEventsHtml(d){
   const g=localEvents[d.date]; if(!g) return '';
-  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">Pewność: ${e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja, nie wydarzenie</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
+  const items=g.items.map(e=>`<div class="choice evt"><b>${e.t}</b><div class="small">${e.when} • ${e.where}</div><div class="small">${e.why}</div><div class="small"><span class="badge ${e.conf==='Wysoka'?'':'red'}">Pewność: ${e.conf}</span> ${e.kind==='standing'?'<span class="badge">stała atrakcja, nie wydarzenie</span>':''}${e.kind==='curio'?'<span class="badge red">ciekawostka, poza planem</span>':''}</div><div class="row"><a class="btn green" href="${e.src[1]}">🔗 ${e.src[0]} (online)</a></div></div>`).join('');
   return `<section class="card"><div class="kicker">🎟 WYDARZENIA LOKALNE</div><h2>${g.items.length?'Propozycje na dziś ('+g.items.length+')':'Brak wydarzeń na ten dzień'}</h2><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></section>`;
 }
 function renderDayDetail(idx){

@@ -1323,15 +1323,15 @@ export const localEvents={
     ]
   },
   "2026-12-15": {
-    "note": "Brak publicznych wydarzeń w ciągu dnia dla Roatán w znalezionych źródłach. Wydarzenia hotelowe są wieczorne, po planowanym powrocie na statek, więc w praktyce nie do zrealizowania.",
+    "note": "Brak publicznych wydarzeń w ciągu dnia dla Roatán w znalezionych źródłach. Wydarzenie hotelowe jest wieczorne, po all-aboard, więc to tylko ciekawostka, nie element planu.",
     "items": [
       {
         "t": "The Grand Holiday Chalet",
         "when": "wt 15 XII • 18:00–22:00",
         "where": "Kimpton Grand Roatán, West Bay",
-        "kind": "event",
+        "kind": "curio",
         "conf": "Niska",
-        "why": "Świąteczna impreza w lounge, oznaczona jako otwarta dla publiczności. Po godzinie powrotu na statek, więc raczej tylko do wiadomości.",
+        "why": "Świąteczna impreza w lounge, oznaczona jako otwarta dla publiczności. Po czasie all-aboard, więc tylko ciekawostka.",
         "src": [
           "Kimpton Grand Roatán – wydarzenia",
           "https://www.grandroatanresortandspa.com/us/en/honduras-resort/holidays/"
@@ -1340,15 +1340,15 @@ export const localEvents={
     ]
   },
   "2026-12-16": {
-    "note": "Nie do zrealizowania przy obecnym planie: cel onboard 16:00, odpłynięcie 18:00, a wydarzenia zaczynają się o 17:00 i 19:00. Tylko informacja o tym, co dzieje się na wyspie wieczorem.",
+    "note": "Ciekawostka: wydarzenia zaczynają się o 17:00 i 19:00, po czasie all-aboard (cel onboard 16:00, odpłynięcie 18:00). Tylko informacja, nie element planu.",
     "items": [
       {
         "t": "Festiwal świąteczny Mar de Estrellas",
         "when": "śr 16 XII • 17:00 i 19:00",
         "where": "Parque Quintana Roo, San Miguel de Cozumel",
-        "kind": "event",
+        "kind": "curio",
         "conf": "Średnia",
-        "why": "Programy sceniczne lokalnych szkół i grup (16 XII: 'Christmas Without Borders' i 'The Guardians and the Christmas Star'). Po odpłynięciu statku; nie do zrealizowania. Program zestawiony przez portal lokalny na podstawie programu gminy.",
+        "why": "Programy sceniczne lokalnych szkół i grup (16 XII: 'Christmas Without Borders' i 'The Guardians and the Christmas Star'). Po czasie all-aboard, więc tylko ciekawostka. Program zestawiony przez portal lokalny na podstawie programu gminy.",
         "src": [
           "Cozumel Anglers – grudzień 2026",
           "https://www.cozumelanglers.com/post/cozumel-in-december-2026-christmas-events-fishing-things-to-do"
@@ -1360,7 +1360,7 @@ export const localEvents={
         "where": "dzielnice San Miguel",
         "kind": "standing",
         "conf": "Niska",
-        "why": "Dziewięć wieczorów tradycyjnych śpiewów, głównie dzielnicowych i prywatnych; brak godzin i miejsc w źródłach. Wieczorem, po odpłynięciu; tradycja, nie wydarzenie z biletem.",
+        "why": "Dziewięć wieczorów tradycyjnych śpiewów, głównie dzielnicowych i prywatnych; brak godzin i miejsc w źródłach. Ciekawostka: wieczorem, po all-aboard; tradycja, nie wydarzenie z biletem.",
         "src": [
           "This Is Cozumel – wydarzenia",
           "https://thisiscozumel.com/tourist-info/100-cozumel-events-and-public-holidays/"
@@ -1436,9 +1436,9 @@ export const localEvents={
         "t": "The Nutcracker (Miami City Ballet), matinée",
         "when": "nd 20 XII • 12:00",
         "where": "Adrienne Arsht Center, Downtown",
-        "kind": "event",
+        "kind": "curio",
         "conf": "Niska",
-        "why": "Spektakl ok. 2 godz. z przerwą; koliduje z planowanym wyjazdem na MIA, więc tylko do wiadomości.",
+        "why": "Spektakl ok. 2 godz. z przerwą; koliduje z wyjazdem na MIA, więc tylko ciekawostka.",
         "src": [
           "Arsht Center",
           "https://www.arshtcenter.org/tickets/2026-2027/miami-city-ballet/miami-city-ballet-george-balanchines-the-nutcracker/"
