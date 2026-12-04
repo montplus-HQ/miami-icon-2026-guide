@@ -1340,7 +1340,7 @@ export const localEvents={
     ]
   },
   "2026-12-16": {
-    "note": "Świąteczny festiwal miejski w Parku Quintana Roo zaczyna się o 17:00 i 19:00, więc wymaga późnego all-aboard; sprawdź godzinę w Royal.",
+    "note": "Nie do zrealizowania przy obecnym planie: cel onboard 16:00, odpłynięcie 18:00, a wydarzenia zaczynają się o 17:00 i 19:00. Tylko informacja o tym, co dzieje się na wyspie wieczorem.",
     "items": [
       {
         "t": "Festiwal świąteczny Mar de Estrellas",
@@ -1348,7 +1348,7 @@ export const localEvents={
         "where": "Parque Quintana Roo, San Miguel de Cozumel",
         "kind": "event",
         "conf": "Średnia",
-        "why": "Programy sceniczne lokalnych szkół i grup (16 XII: 'Christmas Without Borders' i 'The Guardians and the Christmas Star'). Program zestawiony przez portal lokalny na podstawie programu gminy; sprawdź cozumel.gob.mx.",
+        "why": "Programy sceniczne lokalnych szkół i grup (16 XII: 'Christmas Without Borders' i 'The Guardians and the Christmas Star'). Po odpłynięciu statku; nie do zrealizowania. Program zestawiony przez portal lokalny na podstawie programu gminy.",
         "src": [
           "Cozumel Anglers – grudzień 2026",
           "https://www.cozumelanglers.com/post/cozumel-in-december-2026-christmas-events-fishing-things-to-do"
@@ -1360,7 +1360,7 @@ export const localEvents={
         "where": "dzielnice San Miguel",
         "kind": "standing",
         "conf": "Niska",
-        "why": "Dziewięć wieczorów tradycyjnych śpiewów, głównie dzielnicowych i prywatnych; brak godzin i miejsc w źródłach. Tradycja, nie wydarzenie z biletem.",
+        "why": "Dziewięć wieczorów tradycyjnych śpiewów, głównie dzielnicowych i prywatnych; brak godzin i miejsc w źródłach. Wieczorem, po odpłynięciu; tradycja, nie wydarzenie z biletem.",
         "src": [
           "This Is Cozumel – wydarzenia",
           "https://thisiscozumel.com/tourist-info/100-cozumel-events-and-public-holidays/"
