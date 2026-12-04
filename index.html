@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>
+(function(){try{var m=localStorage.getItem('miami:theme')||'auto';var l=m==='light'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+document.documentElement.setAttribute('data-theme',l?'light':'dark');var t=document.querySelector('meta[name=theme-color]');if(t)t.content=l?'#eef2f7':'#0b1220';}catch(e){}})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -12,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miami+Icon">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="styles.css?v=094-r9">
+<link rel="stylesheet" href="styles.css?v=094-r10">
 <title>Miami + Icon 2026 — Mobile Guide v0.9.4</title>
 </head>
 <body>
@@ -116,6 +120,9 @@
     <section class="card exec-panel" id="moreSettings">
       <div class="kicker">⋯ WIĘCEJ</div>
       <h2>Ustawienia i narzędzia</h2>
+      <div class="kicker">🌗 WYGLĄD</div>
+      <div id="themeChips" class="chips" role="radiogroup" aria-label="Wygląd aplikacji"></div>
+      <p class="small">„Auto” podąża za ustawieniem telefonu. Jasny motyw jest czytelniejszy w pełnym słońcu.</p>
       <div class="today-tools">
         <button class="btn" id="wakeBtn" type="button" hidden aria-pressed="false">☀️ Ekran aktywny: wył.</button>
       </div>
@@ -216,6 +223,6 @@
   </div>
 </nav>
 
-<script type="module" src="app.js?v=094-r9"></script>
+<script type="module" src="app.js?v=094-r10"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r9';
+import { setupExecution, makeStorage } from './execution.js?v=094-r10';
 const APP_VERSION='0.9.4';
-const APP_BUILD=9;
+const APP_BUILD=10;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -329,8 +329,21 @@ function setupEvents(){
   $('#applyUpdateBtn').addEventListener('click',applyUpdate);$('#dismissUpdateBtn').addEventListener('click',()=>$('#updateBanner').classList.remove('show'));
   window.addEventListener('online',probeNetwork);window.addEventListener('offline',()=>{netOk=false;updateNetworkBadge();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')probeNetwork();});clearInterval(netTimer);netTimer=setInterval(probeNetwork,60000);
 }
+let themeMem=null;
+function themeMode(){if(themeMem)return themeMem;try{return localStorage.getItem('miami:theme')||'auto';}catch(e){return 'auto';}}
+function applyTheme(){
+  const mode=themeMode(),light=mode==='light'||(mode==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  const t=document.querySelector('meta[name=theme-color]');if(t)t.content=light?'#eef2f7':'#0b1220';
+  const host=$('#themeChips');if(host)host.innerHTML=[['auto','Auto'],['light','Jasny'],['dark','Ciemny']].map(([v,l])=>`<button type="button" class="chip" role="radio" aria-checked="${v===mode}" data-theme-mode="${v}">${l}</button>`).join('');
+}
+function setupTheme(){
+  applyTheme();
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-mode]');if(!b)return;themeMem=b.dataset.themeMode;try{localStorage.setItem('miami:theme',themeMem);}catch(err){}applyTheme();});
+  if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme);}catch(e){}
+}
 function init(){
-  fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
+  setupTheme();fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
   execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;renderPlanBControls();replan();}});
   const state=readUrlState(),normalized=stateHref(state.idx,state.view);
   if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);

@@ -1,7 +1,7 @@
 {
   "version": "0.9.4",
   "released": "2026-12-04",
-  "note": "Build 9: karta dnia z akordeonami i nową kolejnością, grupy Na żywo, linki wyszarzone offline",
+  "note": "Build 10: motyw jasny (Auto/Jasny/Ciemny), zmienne kolorów",
   "min_schema": 2,
-  "build": 9
+  "build": 10
 }
