@@ -48,7 +48,7 @@ def run():
         ctx.set_offline(True);page.reload(wait_until='domcontentloaded');expect(page.locator('#todayTitle')).to_contain_text('10 XII');check_ready(page);choose_day(page,20);page.locator('#execPhase').select_option('city');page.locator('#execPlanB').click();expect(page.locator('#planbDialog')).to_be_visible();expect(page.locator('#planbPhase')).to_have_value('city');expect(page.locator('#result')).to_contain_text('Priorytet: terminal MIA');expect(page.locator('#result')).to_contain_text('14:30');page.locator('#closePlanB').click();expect(page.locator('#planbDialog')).not_to_be_visible();ok('offline reload + day switch + real Plan B UI (MIA)')
         ctx.set_offline(False);assert not external,external;ok('no automatic request outside app origin')
         # Missing cache entry must not show ready, no false green state.
-        page.evaluate("async()=>{const c=await caches.open('miami-icon-v0.9.4-r9');await c.delete(new URL('./execution.js?v=094-r9',location.href));}")
+        page.evaluate("async()=>{const c=await caches.open('miami-icon-v0.9.4-r10');await c.delete(new URL('./execution.js?v=094-r10',location.href));}")
         view(page,'more');page.locator('#offlineCheck').click();expect(page.locator('#offlineStatus')).to_contain_text('Brakuje 1');ok('incomplete cache detected')
         ctx.close()
         # Clock tests with controlled time; real browser, synthetic time.
