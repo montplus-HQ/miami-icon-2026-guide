@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r3';
+import { setupExecution, makeStorage } from './execution.js?v=094-r4';
 const APP_VERSION='0.9.4';
-const APP_BUILD=3;
+const APP_BUILD=4;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
