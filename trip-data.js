@@ -6,27 +6,28 @@ export const trip=[
     "title": "Przylot do Miami",
     "theme": "Podróż + regeneracja",
     "status": "READY • HOTEL APPROVED",
-    "hard": "Lot ląduje 17:35 • baza: Courtyard Miami Downtown/Brickell Area",
-    "now": "MIA → Courtyard Miami Downtown/Brickell Area",
-    "next": "Check-in → lekka kolacja blisko hotelu → sen",
+    "hard": "Lot ląduje 17:35 • check-in od 16:00 • baza Wynwood",
+    "now": "MIA → Wynwood (adres prywatny)",
+    "next": "Check-in → lekka kolacja pieszo → sen",
     "core": [
       "Immigration + bagaż",
-      "MIA Mover → Metrorail / transport publiczny jako baza",
-      "Check-in: Courtyard Miami Downtown/Brickell Area",
+      "Transfer z odpowiednim fotelikiem preferowany po locie; MIA Mover → Metrorail → Government Center → Metrobus 2 jako alternatywa",
+      "Check-in od 16:00, instrukcje późnego wejścia sprawdzić przed lotem",
+      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
       "Bez zwiedzania po locie"
     ],
     "food": [
       [
         "A",
-        "Lekka kolacja przy hotelu",
-        "mała lokalna restauracja, bez dodatkowego przejazdu",
-        "Meraki Greek Bistro, 190 SE 1st Ave, Miami, FL 33131"
+        "Lokalna kolacja",
+        "bez dodatkowego przejazdu",
+        "Wynwood, Miami, FL"
       ],
       [
         "B",
-        "Take-away / szybki lokalny posiłek",
-        "priorytet: sen i regeneracja",
-        "Downtown Miami, FL"
+        "Take-away",
+        "priorytet: sen",
+        "Wynwood, Miami, FL"
       ]
     ],
     "live": [
@@ -34,30 +35,23 @@ export const trip=[
       "Uber",
       "Pogoda"
     ],
-    "planb": "Jeśli wyjdziecie z lotniska późno: hotel + jedzenie + sen. Nie dokładamy zwiedzania.",
-    "maps": [
-      [
-        "Downtown hub",
-        "Government Center, Miami, FL",
-        "transit"
-      ]
-    ]
+    "planb": "Przy późnym przyjeździe: nocleg, jedzenie i sen. Sprawdź instrukcje wejścia.",
+    "maps": []
   },
   {
     "date": "2026-12-10",
     "label": "10 XII • czwartek",
     "title": "South Beach + Art Deco",
     "theme": "Klasyczne Miami w spokojnym tempie",
-    "status": "READY",
-    "hard": "Kończymy aktywną część dnia około 16:30–17:00",
-    "now": "Courtyard → South Pointe / South Beach",
-    "next": "South Pointe → plaża → Ocean Drive / Art Deco → lunch",
+    "status": "READY • G20 LIVE",
+    "hard": "South Beach tylko po kontroli obu kierunków; G20 10–16 XII",
+    "now": "Wynwood → South Beach, warunkowo",
+    "next": "South Pointe → plaża → Art Deco → lunch → wcześniejszy powrót",
     "core": [
-      "Śniadanie w The Bistro w Courtyard",
-      "South Pointe Park",
-      "Plaża i promenada",
-      "Art Deco: Ocean Drive 5th–15th Street",
-      "Powrót do Courtyard około 16:30–17:00"
+      "Śniadanie w apartamencie / lokalnie, 07:30–08:30",
+      "08:30–10:00 dojazd wg LIVE; Wynwood Trolley do Omni, dalej aktualny autobus",
+      "South Pointe, plaża, Ocean Drive",
+      "15:00–17:00 powrót do Wynwood; lokalne murale tylko jeśli energia pozwala"
     ],
     "food": [
       [
@@ -79,7 +73,7 @@ export const trip=[
       "Pogoda",
       "South Beach Trolley"
     ],
-    "planb": "Jeśli plaża jest hitem — zostajecie dłużej. Jeśli energia spada — skracamy spacer, nie dokładamy kolejnej dzielnicy.",
+    "planb": "Jeśli dojazd >75 min w jedną stronę lub istotne objazdy: Wynwood pieszo zamiast South Beach. Sprawdź trasę powrotną przed lunchem.",
     "maps": [
       [
         "South Pointe",
@@ -98,16 +92,16 @@ export const trip=[
     "label": "11 XII • piątek",
     "title": "Little Havana + Vizcaya",
     "theme": "Lokalne Miami + ogrody",
-    "status": "READY",
-    "hard": "Maksymalnie 2 klastry • powrót do hotelu około 16:00",
-    "now": "Courtyard → Little Havana",
-    "next": "Domino Park / Calle Ocho → lunch → Vizcaya",
+    "status": "READY • G20 LIVE",
+    "hard": "Little Havana CORE; Vizcaya opcjonalnie; powrót 15:30–17:30",
+    "now": "Wynwood → Little Havana",
+    "next": "Calle Ocho → lunch → opcjonalna Vizcaya → pakowanie",
     "core": [
-      "Śniadanie w The Bistro w Courtyard",
-      "Domino Park + Calle Ocho",
-      "Lunch kubański",
-      "Vizcaya jako drugi klaster tylko przy dobrej energii",
-      "Powrót do Courtyard i spokojne pakowanie"
+      "Śniadanie w Wynwood 07:30–08:30",
+      "08:30–11:30 Little Havana, dojazd wg LIVE",
+      "Lunch kubański 11:30–12:45",
+      "13:00–15:30 Vizcaya tylko przy dobrej energii i transporcie",
+      "15:30–17:30 powrót, pakowanie; opcjonalny lokalny spacer"
     ],
     "food": [
       [
@@ -128,7 +122,7 @@ export const trip=[
       "Uber",
       "Pogoda"
     ],
-    "planb": "Jeśli rano tempo jest wolniejsze: zostawiamy Little Havana jako CORE, a Vizcaya może wypaść. Bez dokładania Wynwood.",
+    "planb": "Pomiń Vizcaya przy opóźnieniach lub zmęczeniu. Przy poważnych utrudnieniach także Little Havana zastąp Wynwood.",
     "maps": [
       [
         "Calle Ocho",
@@ -148,15 +142,15 @@ export const trip=[
     "title": "Icon of the Seas — embarkation",
     "theme": "Wejście na statek + sail away + wieczorny show",
     "status": "HARD",
-    "hard": "Odpłynięcie 16:30 • Headliner Showtime 19:15 RESERVED • start z Courtyard",
-    "now": "Courtyard → PortMiami",
+    "hard": "Check-out do 11:00 • cel wyjazdu 09:30–10:00 • G20 LIVE • slot 11:30–12:00 do ponownej kontroli • Headliner 19:15 • odpłynięcie 16:30",
+    "now": "Wynwood → PortMiami (transfer z fotelikiem)",
     "next": "Muster → lunch → sail away → Headliner Showtime 19:15",
     "core": [
-      "Śniadanie w The Bistro w Courtyard",
-      "Checkout + bagaż",
-      "Transfer Courtyard → PortMiami",
-      "Muster + kabina + lunch",
-      "19:15 Headliner Showtime — Royal Theater, Deck 4 Forward • 50 min"
+      "07:30–08:45 śniadanie i ostatnie pakowanie",
+      "09:00–09:30 check-out; limit 11:00",
+      "09:30–10:00 planowany wyjazd; cel terminal ok. 10:30–11:00, wcześniej gdy LIVE wskazuje opóźnienia",
+      "Wejście wg potwierdzonego slotu; muster + lunch",
+      "19:15 Headliner Showtime — Royal Theater Deck 4 Forward • 50 min"
     ],
     "food": [
       [
@@ -178,7 +172,7 @@ export const trip=[
       "PortMiami",
       "Pogoda"
     ],
-    "planb": "Brak zwiedzania rano. Jeśli terminal się przeciąga — DAY-1 BAG ma wystarczyć do kabiny.",
+    "planb": "Bez zwiedzania rano. 11 XII sprawdź transfer z fotelikiem; 12 XII rano terminal, slot i G20. Przy utrudnieniach rusz wcześniej. DAY-1 BAG zostaje z Wami.",
     "maps": [
       [
         "PortMiami",
@@ -498,7 +492,7 @@ export const trip=[
       [
         "B",
         "Meraki Greek Bistro",
-        "rodzinny lunch w Downtown, jeśli jesteśmy po stronie Courtyard",
+        "rodzinny lunch w Downtown, jeśli jesteśmy w pobliżu",
         "Meraki Greek Bistro, 190 SE 1st Ave, Miami, FL 33131"
       ]
     ],
@@ -522,38 +516,47 @@ export const trip=[
 export const decisionAlerts={
   "2026-12-09": [
     {
-      "id": "mia-arrival-transit",
+      "id": "mia-arrival-wynwood",
       "level": "yellow",
-      "title": "MIA → hotel: sprawdź trasę dopiero po finalnym wyborze hotelu",
-      "text": "Hotel nie jest jeszcze ustalony. Publiczny transport jest baseline, ale finalna trasa zależy od lokalizacji.",
-      "action": "Przed wyjazdem zapisz finalny adres hotelu i sprawdź LIVE Metrorail / Uber Car Seat.",
-      "url": "https://www.miamidade.gov/global/transportation/home.page",
-      "source": "Miami-Dade"
+      "title": "MIA → Wynwood: sprawdź transfer i wejście",
+      "text": "Nowa baza ustalona; dokładny adres prywatnie.",
+      "action": "Sprawdź późne wejście i transfer z fotelikiem; alternatywnie transit LIVE.",
+      "url": "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388",
+      "source": "Miami-Dade / Miami Beach"
     }
   ],
   "2026-12-10": [
     {
-      "id": "beach-transit",
+      "id": "g20-beach",
       "level": "yellow",
-      "title": "South Beach: sprawdź transit / trolley przed wyjściem",
-      "text": "Korki i realny czas powrotu są ważniejsze niż planowany rozkład.",
-      "action": "Jeśli publiczny transport przestaje działać sensownie: Uber Car Seat.",
-      "url": "https://www.miamibeachfl.gov/trolleytracker/",
-      "source": "Miami Beach"
+      "title": "G20: South Beach warunkowo",
+      "text": "Utrudnienia i objazdy 10–16 XII.",
+      "action": "Sprawdź oba kierunki; przy >75 min lub istotnych objazdach wybierz Wynwood pieszo.",
+      "url": "https://www.miamibeachfl.gov/G20/",
+      "source": "Miami-Dade / Miami Beach"
     }
   ],
   "2026-12-11": [
     {
-      "id": "little-havana-vizcaya",
+      "id": "g20-havana",
       "level": "yellow",
-      "title": "Little Havana → Vizcaya: sprawdź LIVE po lunchu",
-      "text": "Vizcaya jest drugim klastrem dnia, nie obowiązkiem.",
-      "action": "Jeśli energia lub transport są słabe: kończymy na Little Havana.",
-      "url": "https://www.miamidade.gov/global/transportation/home.page",
-      "source": "Miami-Dade"
+      "title": "G20: Little Havana / Vizcaya",
+      "text": "Vizcaya tylko przy dobrej energii i działającym transporcie.",
+      "action": "Przed wyjściem sprawdź ruch. Po lunchu ponownie oceń Vizcaya. Pakowanie i transfer na jutro mają pierwszeństwo.",
+      "url": "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388",
+      "source": "Miami-Dade / Miami Beach"
     }
   ],
   "2026-12-12": [
+    {
+      "id": "g20-port",
+      "level": "red",
+      "title": "G20: dodatkowy bufor do PortMiami",
+      "text": "Cel wyjazdu 09:30–10:00; możliwe opóźnienia.",
+      "action": "11 XII potwierdź dostępność transferu z fotelikiem. 12 XII rano sprawdź ruch, Royal App, terminal i slot; rusz wcześniej przy problemach.",
+      "url": "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388",
+      "source": "Miami-Dade / Miami Beach"
+    },
     {
       "id": "port-terminal",
       "level": "red",
@@ -643,8 +646,8 @@ export const decisionAlerts={
     {
       "id": "disembark-hotel",
       "level": "yellow",
-      "title": "Disembarkation: finalny hotel + luggage drop",
-      "text": "Hotel po rejsie nadal jest TBD, więc nie hardkodujemy trasy.",
+      "title": "Disembarkation: YOTELPAD + luggage drop",
+      "text": "YOTELPAD to potwierdzona baza; sprawdź luggage drop.",
       "action": "Po zejściu najpierw bagaże, potem Frost Science.",
       "url": "https://www.google.com/maps",
       "source": "Maps"
@@ -655,7 +658,7 @@ export const decisionAlerts={
       "id": "mia-return",
       "level": "red",
       "title": "Powrót na MIA: sprawdź LIVE trasę i czas",
-      "text": "Cel to lotnisko około 16:00. Hotel finalny może zmienić punkt startu.",
+      "text": "Cel to lotnisko około 16:00; baza YOTELPAD.",
       "action": "Publiczny transport jako baseline; Uber Car Seat jako fallback.",
       "url": "https://www.miamidade.gov/global/transportation/home.page",
       "source": "Miami-Dade"
@@ -665,59 +668,63 @@ export const decisionAlerts={
 
 export const routeProfiles={
   "2026-12-09": {
-    "anchor": "Courtyard by Marriott Miami Downtown/Brickell Area, 200 SE 2nd Ave, Miami, FL 33131",
+    "anchor": "Wynwood, Miami, FL",
     "primary": "transit",
-    "primary_label": "🏨 Courtyard",
-    "return": "Courtyard by Marriott Miami Downtown/Brickell Area, 200 SE 2nd Ave, Miami, FL 33131",
+    "primary_label": "🏨 Adres w prywatnym planie",
+    "return": "Wynwood, Miami, FL",
     "offline": [
-      "MIA → MIA Mover → Miami Intermodal Center.",
-      "Dalej Metrorail / Downtown zgodnie z LIVE; Courtyard jest bazą 9–12 XII.",
-      "Po check-inie nie dokładamy zwiedzania.",
-      "Jeśli publiczny transport wygląda słabo lub podróż się przeciąga: Uber Car Seat."
+      "MIA → transfer z fotelikiem preferowany po locie.",
+      "Alternatywa: MIA Mover → Metrorail Orange Line → Government Center → Metrobus 2; LIVE.",
+      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
+      "Po check-inie kolacja pieszo i sen."
     ],
     "pills": [
-      "COURTYARD APPROVED",
-      "PUBLIC TRANSIT",
+      "WYNWOOD",
+      "CHECK-IN 16:00",
       "LIGHT DINNER",
       "REST"
-    ]
+    ],
+    "privateAnchor": true,
+    "privateReturn": true
   },
   "2026-12-10": {
     "anchor": "South Pointe Park, 1 Washington Ave, Miami Beach, FL 33139",
     "primary": "transit",
     "primary_label": "🏖 South Pointe",
-    "return": "Courtyard by Marriott Miami Downtown/Brickell Area, 200 SE 2nd Ave, Miami, FL 33131",
+    "return": "Wynwood, Miami, FL",
     "offline": [
-      "Śniadanie w hotelu przed wyjściem.",
-      "Courtyard → South Beach transportem publicznym; konkretną linię wybieramy LIVE.",
-      "Na South Beach prowadzimy dzień liniowo: South Pointe → plaża → Ocean Drive / Art Deco.",
-      "Free South Beach Trolley działa 8:00–23:00; traktujemy go jako lokalny connector.",
-      "Powrót do Courtyard około 16:30–17:00 zamiast dokładania nowej dzielnicy."
+      "Śniadanie lokalnie; sprawdź G20 w obu kierunkach.",
+      "Wynwood Trolley do Omni, dalej autobus wg LIVE.",
+      "South Pointe → plaża → Ocean Drive; powrót 15:00–17:00.",
+      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
+      "Przy >75 min lub objazdach: Wynwood pieszo."
     ],
     "pills": [
-      "SOUTH BEACH",
-      "ART DECO",
-      "TROLLEY LIVE",
-      "RETURN ~17:00"
-    ]
+      "SOUTH BEACH CONDITIONAL",
+      "G20 LIVE",
+      "RETURN EARLY"
+    ],
+    "privateReturn": true
   },
   "2026-12-11": {
     "anchor": "Domino Park, 1444 SW 8th St, Miami, FL 33135",
     "primary": "transit",
     "primary_label": "🇨🇺 Calle Ocho",
-    "return": "Courtyard by Marriott Miami Downtown/Brickell Area, 200 SE 2nd Ave, Miami, FL 33131",
+    "return": "Wynwood, Miami, FL",
     "offline": [
-      "Śniadanie w Courtyard.",
-      "Little Havana: korzystamy z transit/trolley zgodnie z LIVE; Domino Park i Calle Ocho są CORE.",
-      "Po lunchu Vizcaya jest drugim klastrem tylko przy dobrej energii.",
-      "Vizcaya jest przy Metrorail; wracamy do Courtyard na spokojne pakowanie."
+      "Śniadanie w Wynwood.",
+      "Metrobus 2 do Government Center, dalej wg LIVE do Calle Ocho.",
+      "Vizcaya tylko jeśli energia i transport pozwalają.",
+      "Powrót 15:30–17:30, pakowanie.",
+      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu."
     ],
     "pills": [
       "CALLE OCHO",
-      "LOCAL FOOD",
       "VIZCAYA OPTIONAL",
-      "NO WYNWOOD"
-    ]
+      "G20 LIVE",
+      "PACKING"
+    ],
+    "privateReturn": true
   },
   "2026-12-12": {
     "anchor": "PortMiami, Miami, FL",
@@ -725,17 +732,17 @@ export const routeProfiles={
     "primary_label": "⚓ PortMiami",
     "return": "PortMiami, Miami, FL",
     "offline": [
-      "Rano śniadanie w Courtyard, packing i checkout.",
-      "Przed wyjazdem sprawdź Royal App: terminal i arrival slot.",
-      "Dopiero potem wybierz Uber Car Seat / wcześniej uzgodniony transfer do PortMiami.",
+      "Śniadanie i check-out roboczo do 09:30 (limit 11:00).",
+      "Sprawdź Royal App: terminal i slot 11:30–12:00; G20 LIVE.",
+      "Transfer z fotelikiem, wyjazd 09:30–10:00, wcześniej przy utrudnieniach.",
       "DAY-1 BAG zostaje z Wami.",
-      "Wieczorem: Headliner Showtime 19:15, Royal Theater — Deck 4 Forward."
+      "Headliner 19:15, Royal Theater – Deck 4 Forward."
     ],
     "pills": [
-      "ROYAL APP",
+      "G20 LIVE",
       "TERMINAL LIVE",
-      "HEADLINER 19:15",
-      "RESERVED"
+      "EARLY TRANSFER",
+      "HEADLINER 19:15"
     ]
   },
   "2026-12-13": {
@@ -887,16 +894,6 @@ export const routeProfiles={
 };
 
 export const hotels={
-  "courtyard": {
-    "name": "Courtyard by Marriott Miami Downtown/Brickell Area",
-    "short": "Courtyard",
-    "stay": "9–12 XII",
-    "status": "APPROVED • REFUNDABLE",
-    "address": "200 SE 2nd Ave, Miami, FL 33131",
-    "breakfast": "The Bistro • 6:30–11:00",
-    "transit": "Downtown; Metrorail Government Center i Metromover w zasięgu spaceru",
-    "strategy": "Baza pod South Beach, Little Havana/Vizcaya i PortMiami. Nie zmieniamy bez wyraźnie lepszej oferty."
-  },
   "yotelpad": {
     "name": "YOTELPAD Miami",
     "short": "YOTELPAD",
@@ -906,13 +903,23 @@ export const hotels={
     "breakfast": "Vela • 7:00–11:00",
     "transit": "First Street / Downtown Metromover; Bayside 5 min pieszo według hotelu",
     "strategy": "Baza pod Frost, Downtown, Bayfront i ostatni dzień bez samochodu."
+  },
+  "wynwood": {
+    "name": "Nocleg w Wynwood",
+    "short": "Wynwood",
+    "stay": "9–12 XII",
+    "status": "POTWIERDZONY",
+    "address": "Dokładny adres w prywatnym planie Android",
+    "breakfast": "W apartamencie lub lokalnie; wliczenie niepotwierdzone",
+    "transit": "Metrobus 2 / Wynwood Trolley; G20 LIVE",
+    "strategy": "Check-in od 16:00; check-out do 11:00, bez late checkout."
   }
 };
 
 export const guideExtras={
   "2026-12-09": {
-    "hotel": "courtyard",
-    "intro": "Dzień odzyskiwania energii, nie dzień atrakcji. Courtyard daje nam szybki start następnego ranka i nie wymaga przenoszenia bazy.",
+    "hotel": "wynwood",
+    "intro": "Regeneracja po locie; nowa baza Wynwood.",
     "trivia": [
       "Vizcaya ma tego wieczoru potwierdzone Vizcaya Late 18:30–21:30, ale świadomie go odrzucamy: lądowanie 17:35 + immigration to zbyt duże ryzyko pośpiechu."
     ],
@@ -920,13 +927,14 @@ export const guideExtras={
       "Vizcaya Late: Holiday Evening — 9 XII 18:30–21:30 • ciekawa opcja na inną podróż, nie do naszego baseline."
     ],
     "tips": [
-      "Po przylocie kupujemy tylko wodę / drobiazgi potrzebne na rano. Nie robimy pierwszych dużych zakupów wieczorem."
+      "Dokładny adres noclegu wyłącznie w prywatnym planie Android / potwierdzeniu pobytu.",
+      "Sprawdź instrukcje późnego wejścia. Tylko małe zakupy na rano."
     ],
     "shopping": [],
     "sources": [
       [
-        "Courtyard official",
-        "https://www.marriott.com/en-us/hotels/miadt-courtyard-miami-downtown-brickell-area/overview/"
+        "Miami Trolley",
+        "https://www.miami.gov/Transportation-Roadways/Trolley-Information/Get-Trolley-Information-Schedules-and-Maps"
       ],
       [
         "Vizcaya Late",
@@ -935,8 +943,8 @@ export const guideExtras={
     ]
   },
   "2026-12-10": {
-    "hotel": "courtyard",
-    "intro": "South Beach robimy liniowo, bez powrotów: South Pointe → plaża → Ocean Drive / Art Deco → lunch → powrót.",
+    "hotel": "wynwood",
+    "intro": "South Beach warunkowo: G20 może zmienić dojazd i powrót. Wariant lokalny: Wynwood pieszo.",
     "trivia": [
       "Po huraganie z 1926 r. Miami Beach odbudowywało się w latach 30., a Art Deco i Streamline Moderne stały się znakiem rozpoznawczym dzielnicy.",
       "Najbardziej klasyczny odcinek Art Deco to Ocean Drive mniej więcej między 5th i 15th Street."
@@ -946,7 +954,8 @@ export const guideExtras={
     ],
     "tips": [
       "South Beach Trolley: bezpłatny, 8:00–23:00, średnio około 20 min. Używamy go do skracania nóg, nie jako celu samego w sobie.",
-      "Na lunch A: La Sandwicherie — oryginalny counter z 1988 r.; B: Puerto Sagua — klasyczny kubański diner."
+      "Na lunch A: La Sandwicherie — oryginalny counter z 1988 r.; B: Puerto Sagua — klasyczny kubański diner.",
+      "G20: sprawdź oba kierunki przed wyjściem."
     ],
     "shopping": [
       "Lincoln Road tylko jeśli potrzebujemy konkretnego sklepu. Nie zamieniamy dnia plażowego w shopping day."
@@ -963,11 +972,15 @@ export const guideExtras={
       [
         "Nutcracker Magic",
         "https://www.miamicityballet.org/tickets-and-events/special-events/nutcracker-magic/"
+      ],
+      [
+        "G20 Miami Beach",
+        "https://www.miamibeachfl.gov/G20/"
       ]
     ]
   },
   "2026-12-11": {
-    "hotel": "courtyard",
+    "hotel": "wynwood",
     "intro": "Najbardziej lokalny dzień Miami: Little Havana rano, jedzenie kubańskie, a Vizcaya tylko jako drugi spokojny klaster.",
     "trivia": [
       "El Rey de las Fritas działa od 1976 r.; frita cubana to kubański burger z chrupiącymi ziemniaczanymi słomkami.",
@@ -978,11 +991,12 @@ export const guideExtras={
       "Zoo Lights działa 11 XII 18:30–22:00, ale Zoo Miami jest daleko na południu; odrzucamy jako zbyt duży dodatkowy transfer."
     ],
     "tips": [
-      "Little Havana Trolley łączy rejon z Brickell; dokładny przebieg sprawdzamy LIVE.",
-      "Vizcaya jest otwarta 9:30–16:30 i zamknięta we wtorki. Jeśli po lunchu energia spada, wracamy do Courtyard."
+      "Metrobus 2 do Government Center; kolejne połączenia LIVE.",
+      "Vizcaya 09:30–16:30 (poza wtorkami); pomiń przy utrudnieniach lub zmęczeniu.",
+      "Wynwood tylko pieszo, pakowanie przed rejsem."
     ],
     "shopping": [
-      "Jeśli potrzebujemy normalnych zakupów przed rejsem, krótki Brickell City Centre po powrocie ma sens tylko z gotową listą; 60–90 min max."
+      "Tylko lista potrzeb w pobliżu noclegu."
     ],
     "sources": [
       [
@@ -1000,18 +1014,22 @@ export const guideExtras={
       [
         "Zoo Lights",
         "https://www.zoomiami.org/zoo-lights"
+      ],
+      [
+        "G20 Miami-Dade",
+        "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388"
       ]
     ]
   },
   "2026-12-12": {
-    "hotel": "courtyard",
+    "hotel": "wynwood",
     "intro": "Dzień logistyczny. Hotel jest po to, żeby wejście na statek było spokojne; nie próbujemy już zwiedzać Miami.",
     "trivia": [
       "Coral Way Trolley obsługuje PortMiami, ale w dzień embarkation nie opieramy HARD transferu na jednym miejskim połączeniu."
     ],
     "events": [],
     "tips": [
-      "Terminal i arrival slot sprawdzamy w Royal App tuż przed wyjazdem. Płatny transfer z fotelikiem wygrywa, jeśli oszczędza stres i przesiadki."
+      "11 XII potwierdź transfer z odpowiednim fotelikiem. 12 XII rano sprawdź G20, terminal i slot; wyjazd 09:30–10:00 lub wcześniej."
     ],
     "shopping": [
       "Ostatnie zakupy tylko brakujące rzeczy z krótkiej listy. Żadnego mall detour."
@@ -1024,6 +1042,10 @@ export const guideExtras={
       [
         "PortMiami",
         "https://www.miamidade.gov/portmiami/"
+      ],
+      [
+        "G20 Miami-Dade",
+        "https://www.miamidade.gov/global/news-item.page?Mduid_news=news1796160279599388"
       ]
     ]
   },
