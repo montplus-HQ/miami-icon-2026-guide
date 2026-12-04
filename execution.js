@@ -76,7 +76,7 @@ export async function inspectOffline(controller,cacheStorage,scope){
 // UI controller: one panel, explicit user phase, local progress and on-demand location.
 export function setupExecution({getDay,phaseOptions,openPlanB,onStorage}){
  const $=s=>document.querySelector(s),store=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
- let selectedDate='',phase='unknown',anchor=null,gps=null,gpsMessage='GPS nieuruchomiony. Pozycja tylko w pamięci, bez automatycznego wysyłania.',gpsRequest=0,allAboard='',offlineResult='Nie sprawdzono.',addressMessage='',offlineRequest=0;
+ let addressMessageDt='',selectedDate='',phase='unknown',anchor=null,gps=null,gpsMessage='GPS nieuruchomiony. Pozycja tylko w pamięci, bez automatycznego wysyłania.',gpsRequest=0,allAboard='',offlineResult='Nie sprawdzono.',addressMessage='',offlineRequest=0;
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  const progress=(d,row)=>store.get(stateKey(d,row))==='1';
  function progressHTML(d){return d.core.map((r,i)=>`<li class="exec-step"><label><input type="checkbox" data-progress-index="${i}" data-progress-day="${d.date}" ${progress(d,r)?'checked':''}><span>${esc(r)}</span></label></li>`).join('');}
@@ -91,6 +91,7 @@ export function setupExecution({getDay,phaseOptions,openPlanB,onStorage}){
   const pos=positionInfo(gps,now);$('#gpsStatus').textContent=pos?`Odczyt: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} • dokładność ok. ${pos.accuracy} m • ${pos.age} s temu. Nie potwierdza wejścia na statek.`:gps?'Odczyt starszy niż 5 min lub nieprawidłowy. Odśwież GPS.':gpsMessage;$('#gpsMap').disabled=!pos;
   $('#offlineStatus').textContent=offlineResult;$('#storageStatus').textContent=store.persistent?'Postęp i opcjonalny adres zapisują się lokalnie w tej przeglądarce.':'Zapis lokalny niedostępny — postęp tylko w pamięci tej sesji.';
   $('#privateStatus').textContent=addressMessage|| (store.get(PREFIX+'address')?'Adres zapisany lokalnie. Otwórz mapę tylko jeśli chcesz go przekazać Mapom.':'Brak lokalnie zapisanego adresu.');$('#privateMap').disabled=!store.get(PREFIX+'address');
+  $('#privateStatusDt').textContent=addressMessageDt||(store.get(PREFIX+'address_dt')?'Adres zapisany lokalnie.':'Brak lokalnie zapisanego adresu.');$('#privateMapDt').disabled=!store.get(PREFIX+'address_dt');
  }
  function mark(d,i,checked){const r=d.core[i];if(!r)return;const key=stateKey(d,r);if(checked)store.set(key,'1');else store.remove(key);tick();onStorage?.();}
  function updatePhase(v){const d=getDay();if(!phaseOptions(d).some(x=>x[0]===v))return;phase=v;setDay();}
@@ -104,13 +105,16 @@ export function setupExecution({getDay,phaseOptions,openPlanB,onStorage}){
  $('#gpsClear').addEventListener('click',()=>{gpsRequest++;gps=null;gpsMessage='Pozycja usunięta z pamięci.';tick();});
  $('#gpsMap').addEventListener('click',()=>{const p=positionInfo(gps,Date.now());if(p)location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lon);});
  $('#offlineCheck').addEventListener('click',showOffline);$('#offlineRepair').addEventListener('click',repairOffline);
- $('#privateSave').addEventListener('click',()=>{const v=$('#privateAddress').value.trim().slice(0,300);if(!v){addressMessage='Wpisz sam adres, bez kodów wejścia i danych rezerwacji.';tick();return;}const ok=store.set(PREFIX+'address',v);$('#privateAddress').value='';addressMessage=ok?'Adres zapisany na tym urządzeniu.':'Adres tylko w pamięci tej sesji.';tick();});
- $('#privateClear').addEventListener('click',()=>{const ok=store.remove(PREFIX+'address');$('#privateAddress').value='';addressMessage=ok?'Adres usunięty z aplikacji na tym urządzeniu.':'Usunięto z pamięci sesji; usunięcia z pamięci przeglądarki nie potwierdzono.';tick();});
- $('#privateMap').addEventListener('click',()=>{const v=store.get(PREFIX+'address');if(v)location.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v);});
+ const addrBinding=(sfx,key,msgSet)=>{
+  $('#privateSave'+sfx).addEventListener('click',()=>{const v=$('#privateAddress'+sfx).value.trim().slice(0,300);if(!v){msgSet('Wpisz sam adres, bez kodów wejścia i danych rezerwacji.');tick();return;}const ok=store.set(PREFIX+key,v);$('#privateAddress'+sfx).value='';msgSet(ok?'Adres zapisany na tym urządzeniu.':'Adres tylko w pamięci tej sesji.');window.dispatchEvent?.(new Event('miami:address'));tick();});
+  $('#privateClear'+sfx).addEventListener('click',()=>{const ok=store.remove(PREFIX+key);$('#privateAddress'+sfx).value='';msgSet(ok?'Adres usunięty z aplikacji na tym urządzeniu.':'Usunięto z pamięci sesji; usunięcia z pamięci przeglądarki nie potwierdzono.');window.dispatchEvent?.(new Event('miami:address'));tick();});
+  $('#privateMap'+sfx).addEventListener('click',()=>{const v=store.get(PREFIX+key);if(v)location.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v);});
+ };
+ addrBinding('','address',m=>{addressMessage=m;});addrBinding('Dt','address_dt',m=>{addressMessageDt=m;});
  document.addEventListener('change',e=>{const el=e.target.closest?.('[data-progress-index]');if(!el)return;const d=getDay();if(d?.date===el.dataset.progressDay)mark(d,Number(el.dataset.progressIndex),el.checked);});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
  window.addEventListener('pageshow',tick);window.addEventListener('online',tick);window.addEventListener('offline',tick);setInterval(()=>{if(document.visibilityState==='visible')tick();},15000);
  navigator.serviceWorker?.addEventListener('controllerchange',showOffline);
- const api={setDay,tick,progressHTML,showOffline,getPhase:()=>phase,planBTime(d,selectedPhase,t){const c=timeBasis(d,selectedPhase,Date.now(),anchor),dl=deadline(d,selectedPhase,c,d.date===selectedDate?allAboard:'');return dl&&dl.remaining<=60?Math.min(t,30):t;},planBNotice(d,selectedPhase){const c=timeBasis(d,selectedPhase,Date.now(),anchor),dl=deadline(d,selectedPhase,c,d.date===selectedDate?allAboard:'');return dl&&dl.remaining<=60?`Cel ${dl.label.toLowerCase()} ${clockString(dl.target)} blisko lub minął. Nie traktuj odliczania jako potwierdzenia aktualnej odprawy, zbiórki lub all-aboard.`:'';}};
+ const api={getAddress:k=>store.get(PREFIX+k)||'',setDay,tick,progressHTML,showOffline,getPhase:()=>phase,planBTime(d,selectedPhase,t){const c=timeBasis(d,selectedPhase,Date.now(),anchor),dl=deadline(d,selectedPhase,c,d.date===selectedDate?allAboard:'');return dl&&dl.remaining<=60?Math.min(t,30):t;},planBNotice(d,selectedPhase){const c=timeBasis(d,selectedPhase,Date.now(),anchor),dl=deadline(d,selectedPhase,c,d.date===selectedDate?allAboard:'');return dl&&dl.remaining<=60?`Cel ${dl.label.toLowerCase()} ${clockString(dl.target)} blisko lub minął. Nie traktuj odliczania jako potwierdzenia aktualnej odprawy, zbiórki lub all-aboard.`:'';}};
  setDay();showOffline();return api;
 }

@@ -132,11 +132,17 @@ document.documentElement.setAttribute('data-theme',l?'light':'dark');var t=docum
         <div class="row"><button id="gpsRead" type="button" class="btn primary">Odczytaj GPS</button><button id="gpsClear" type="button" class="btn">Usuń pozycję</button><button id="gpsMap" type="button" class="btn" disabled>Pokaż pozycję w Mapach (przekazuje GPS)</button></div>
         <p class="small">Bez śledzenia w tle, bez historii pozycji i bez automatycznego wysyłania. GPS nie określa czasu dojazdu. Mapy to osobna usługa.</p>
       </details>
-      <details><summary>Prywatny adres noclegu</summary>
-        <label for="privateAddress">Adres, bez kodów wejścia i numerów rezerwacji</label>
+      <details><summary>Moje adresy (tylko na tym telefonie)</summary>
+        <p class="small">Wpisz raz. Adresy zostają w pamięci tej przeglądarki, nie w kodzie ani w repozytorium, i działają offline. Przyciski nawigacji w dniach 9–11 XII i 19 XII otworzą Mapy z tym adresem.</p>
+        <label for="privateAddress">Nocleg Wynwood (9–12 XII)</label>
         <input id="privateAddress" type="text" autocomplete="off" maxlength="300" placeholder="Wpisz sam adres">
         <div class="row"><button type="button" class="btn" id="privateSave">Zapisz lokalnie</button><button type="button" class="btn" id="privateClear">Usuń</button><button type="button" class="btn" id="privateMap" disabled>Nawiguj (przekazuje adres Mapom)</button></div>
-        <p class="small" id="privateStatus"></p><p class="small">Zapis nie jest szyfrowanym sejfem. Dostęp ma ta przeglądarka i skrypty tej samej domeny. Nie wpisuj danych logowania.</p>
+        <p class="small" id="privateStatus"></p>
+        <label for="privateAddressDt">Hotel Downtown (19–20 XII)</label>
+        <input id="privateAddressDt" type="text" autocomplete="off" maxlength="300" placeholder="Wpisz sam adres">
+        <div class="row"><button type="button" class="btn" id="privateSaveDt">Zapisz lokalnie</button><button type="button" class="btn" id="privateClearDt">Usuń</button><button type="button" class="btn" id="privateMapDt" disabled>Nawiguj (przekazuje adres Mapom)</button></div>
+        <p class="small" id="privateStatusDt"></p>
+        <p class="small">Bez kodów wejścia i numerów rezerwacji. Zapis nie jest szyfrowanym sejfem: dostęp ma ta przeglądarka i skrypty tej samej domeny.</p>
       </details>
       <details open><summary>Gotowość offline</summary>
         <p id="offlineStatus" class="small" aria-live="polite">Nie sprawdzono.</p>
