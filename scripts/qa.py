@@ -58,6 +58,7 @@ if good_route not in data+index or "kierunku Palmetto" not in data+index:
 for token in ("id=\"planbDialog\"","id=\"wakeBtn\"","id=\"dayDetail\"","type=\"module\" src=\"app.js?v=094-r2\""):
     if token not in index:
         errors.append(f"Modern UI hook missing: {token}")
+if "typeof (await r.json()).version==='string'" not in app: errors.append("Connectivity probe must validate version.json payload (captive portal 200 pages)")
 for token in ("updateViaCache:'none'","window.navigation","document.startViewTransition","navigator.wakeLock","renderDayDetail"):
     if token not in app:
         errors.append(f"Modern behavior missing: {token}")

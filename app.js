@@ -251,7 +251,7 @@ function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;b.textContent=
 // navigator.onLine is true on ship Wi-Fi without internet, so confirm with a real request.
 async function probeNetwork(){
   let ok=false;
-  if(navigator.onLine){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch('./version.json?probe='+Date.now(),{cache:'no-store',signal:c.signal});ok=r.ok;}catch(e){ok=false;}clearTimeout(t);}
+  if(navigator.onLine){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch('./version.json?probe='+Date.now(),{cache:'no-store',signal:c.signal});ok=r.ok&&typeof (await r.json()).version==='string';}catch(e){ok=false;} /* a captive portal's 200 page is not JSON */clearTimeout(t);}
   const was=netOk;netOk=ok;if(ok)lastNetOk=Date.now();updateNetworkBadge();if(ok&&!was)checkGuideVersion();return ok;
 }
 function versionParts(v){return String(v).split('.').map(x=>parseInt(x,10)||0);}
