@@ -511,6 +511,11 @@ export const trip=[
     "planb": "Najpierw bagaż; przy opóźnieniu lub braku przechowalni skróć albo pomiń Frost. Check-in wcześniej tylko po potwierdzeniu.",
     "maps": [
       [
+        "YOTELPAD — najpierw bagaż",
+        "YOTELPAD Miami, 227 NE 2nd St, Miami, FL 33132",
+        "transit"
+      ],
+      [
         "Frost Science",
         "Phillip and Patricia Frost Museum of Science, 1101 Biscayne Blvd, Miami, FL",
         "transit"
@@ -792,7 +797,7 @@ export const routeProfiles={
   "2026-12-12": {
     "anchor": "PortMiami, Miami, FL",
     "primary": "driving",
-    "primary_label": "⚓ PortMiami",
+    "primary_label": "⚓ PortMiami — potwierdź terminal",
     "return": "PortMiami, Miami, FL",
     "offline": [
       "11.12 potwierdź transfer z fotelikiem i przygotuj bagaż.",
@@ -915,9 +920,9 @@ export const routeProfiles={
     ]
   },
   "2026-12-19": {
-    "anchor": "Phillip and Patricia Frost Museum of Science, 1101 Biscayne Blvd, Miami, FL 33132",
+    "anchor": "YOTELPAD Miami, 227 NE 2nd St, Miami, FL 33132",
     "primary": "transit",
-    "primary_label": "🔬 Frost Science",
+    "primary_label": "🧳 YOTELPAD — najpierw bagaż",
     "return": "YOTELPAD Miami, 227 NE 2nd St, Miami, FL 33132",
     "offline": [
       "06:30–08:00 gotowość do zejścia; slot Royal ma pierwszeństwo.",
@@ -926,10 +931,10 @@ export const routeProfiles={
       "14:00–15:00 lunch/powrót; check-in 15:00–16:30; kolacja 17:00–18:30."
     ],
     "pills": [
-      "YOTELPAD APPROVED",
+      "YOTELPAD POTWIERDZONY",
       "LUGGAGE DROP",
-      "FROST",
-      "REST"
+      "FROST WARUNKOWO",
+      "CHECK-IN 15:00"
     ]
   },
   "2026-12-20": {

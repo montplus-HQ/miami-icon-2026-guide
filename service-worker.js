@@ -1,4 +1,4 @@
-const CACHE='miami-icon-v0.9.3';
+const CACHE='miami-icon-v0.9.3-r2';
 const CORE=[
   './',
   './index.html',

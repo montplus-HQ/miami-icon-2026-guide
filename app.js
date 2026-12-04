@@ -1,6 +1,7 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras } from './trip-data.js';
 
 const APP_VERSION='0.9.3';
+const APP_BUILD=2;
 const $=s=>document.querySelector(s);
 let selectedIndex=0;
 let selectedView='today';
@@ -213,7 +214,8 @@ function replan(){
 let planBContextDate="";
 function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;}
 function openPlanBSheet(idx=selectedIndex,navigate=true){
-  $('#planbDay').value=idx; updatePlanBContext(idx); const dlg=$('#planbDialog');
+  const dlg=$('#planbDialog'); if(!dlg.open){planBContextDate='';$('#result').innerHTML='';}
+  $('#planbDay').value=idx; updatePlanBContext(idx);
   if(!dlg.open){if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');}
   if(navigate&&selectedView!=='planb') navigateApp(idx,'planb');
 }
@@ -242,7 +244,8 @@ function updateNetworkBadge(){const b=$('#netBadge');if(!b)return;if(navigator.o
 function versionParts(v){return String(v).split('.').map(x=>parseInt(x,10)||0);}
 function isNewerVersion(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x>y)return true;if(x<y)return false;}return false;}
 async function checkGuideVersion(){
-  if(!navigator.onLine)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&isNewerVersion(v.version,APP_VERSION)){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
+  if(swRegistration?.waiting){$('#updateText').textContent='Gotowa aktualizacja aplikacji. Odśwież teraz.';$('#updateBanner').classList.add('show');}
+  if(!navigator.onLine)return;try{const r=await fetch('./version.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.version&&(isNewerVersion(v.version,APP_VERSION)||(v.version===APP_VERSION&&Number(v.build||0)>APP_BUILD))){$('#updateText').textContent=`Nowa wersja: ${v.version}${v.note?' — '+v.note:''}`;$('#updateBanner').classList.add('show');}}catch(e){}
 }
 async function applyUpdate(){try{if(swRegistration){await swRegistration.update();if(swRegistration.waiting){swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return;}}}catch(e){}location.reload();}
 function setupInstall(){
@@ -252,7 +255,7 @@ function setupInstall(){
 }
 async function setupServiceWorker(){
   if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
-  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());await swRegistration.update();checkGuideVersion();}catch(e){}
+  try{swRegistration=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)checkGuideVersion();});});await swRegistration.update();checkGuideVersion();}catch(e){}
 }
 function setupEvents(){
   document.addEventListener('click',e=>{
