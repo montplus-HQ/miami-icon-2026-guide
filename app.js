@@ -335,7 +335,10 @@ function applyTheme(){
   const mode=themeMode(),light=mode==='light'||(mode==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
   const t=document.querySelector('meta[name=theme-color]');if(t)t.content=light?'#eef2f7':'#0b1220';
-  const host=$('#themeChips');if(host)host.innerHTML=[['auto','Auto'],['light','Jasny'],['dark','Ciemny']].map(([v,l])=>`<button type="button" class="chip" role="radio" aria-checked="${v===mode}" data-theme-mode="${v}">${l}</button>`).join('');
+  const host=$('#themeChips');if(host){
+    if(!host.children.length)host.innerHTML=[['auto','Auto'],['light','Jasny'],['dark','Ciemny']].map(([v,l])=>`<button type="button" class="chip" role="radio" data-theme-mode="${v}">${l}</button>`).join('');
+    host.querySelectorAll('[data-theme-mode]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.themeMode===mode)));
+  }
 }
 function setupTheme(){
   applyTheme();
