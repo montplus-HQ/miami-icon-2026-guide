@@ -107,7 +107,7 @@ button,a,select{touch-action:manipulation}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
-/* v0.9.4 — accessible execution panel */
+/* v0.9.5 — accessible execution panel */
 .exec-panel{margin:12px 0;padding:14px;background:var(--panel);border:1px solid var(--panelline);border-radius:16px;display:grid;gap:8px}.exec-panel h2{margin:4px 0}.exec-panel p{margin:5px 0;overflow-wrap:anywhere}.exec-panel label{font-size:15px;font-weight:650}.exec-panel input:not([type=checkbox]){width:100%;margin:7px 0;padding:11px;background:var(--input);color:var(--text);border:1px solid var(--inputline);border-radius:12px;font:inherit;min-height:48px}.exec-timing,.exec-next{padding:10px 12px;border:1px solid var(--inputline);border-radius:12px}.exec-deadline{display:block;color:var(--text);font-size:19px;font-variant-numeric:tabular-nums}.exec-warning{display:block;color:var(--yellow);font-weight:750;line-height:1.45}.exec-panel button:disabled{opacity:.5;cursor:not-allowed}.exec-step label{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:52px;cursor:pointer}.exec-step input{flex:0 0 30px;width:30px;height:30px;accent-color:var(--green);margin:0}.exec-step input:checked+span{color:var(--muted);text-decoration:line-through}.exec-step{list-style:none;margin-left:-20px!important}.exec-panel [hidden]{display:none!important}.exec-panel details{margin:0}.exec-panel .btn{font-size:15px}.exec-panel button{cursor:pointer}.exec-panel a:focus-visible,.exec-panel button:focus-visible,.exec-panel input:focus-visible,.exec-panel select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .netnote{display:none;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--warnbg);color:var(--warntext);border:1px solid #765c12;font-size:14px;font-weight:700}
@@ -115,7 +115,7 @@ button,a,select{touch-action:manipulation}
 html.net-down .netnote{display:block}
 
 
-/* v0.9.4 build 6 — UI-3: ekran Dziś, nawigacja 5 pozycji, widoki */
+/* v0.9.5 build 6 — UI-3: ekran Dziś, nawigacja 5 pozycji, widoki */
 .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body[data-view=today] :is(.v-live,.v-day,.v-more),body[data-view=day] :is(.v-today,.v-live,.v-more),body[data-view=live] :is(.v-today,.v-day,.v-more),body[data-view=more] :is(.v-today,.v-day,.v-live){display:none!important}
 .daybar{display:flex;align-items:center;gap:8px}
@@ -183,3 +183,15 @@ html[data-theme=light] .sheet::backdrop{background:rgba(0,0,0,.4)}
 html[data-theme=light] .sheet-close,html[data-theme=light] .arrow{color:var(--text)}
 html[data-theme=light] .daychip.active,html[data-theme=light] .chip[aria-checked=true],html[data-theme=light] .nav.active{outline-color:#1565c0}
 html[data-theme=light] .chip[aria-checked=true],html[data-theme=light] .daychip.active{border-color:#1565c0}
+
+/* Travel Lite: four destinations and persistent day header */
+body[data-view] :is(.v-today,.v-transport,.v-live,.v-planb,.v-more){display:none!important}
+body[data-view=today] .v-today,body[data-view=transport] .v-transport,body[data-view=live] .v-live,body[data-view=planb] .v-planb,body[data-view=more] .v-more{display:block!important}
+[hidden]{display:none!important}
+.bottomin{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lite-header{position:sticky;top:0;z-index:5;background:var(--card);border-radius:14px;padding:8px;margin-bottom:10px;border:1px solid var(--line);overflow-wrap:anywhere}
+.lite-home{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;background:var(--tile);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:6px;min-height:48px;font:inherit;cursor:pointer}
+.lite-home small{font-size:12px}.lite-header .small{margin:4px 0}.lite-header #liteToday{width:100%;margin-top:4px}
+#todayCard{touch-action:pan-y}#todayBody>details{margin-top:8px}
+#liteChoices{display:flex;gap:8px;margin:8px 0}#liteChoices .chip{flex:1;min-width:0}#liteChoices .chip[aria-pressed=true]{background:var(--sel);border-color:#4da3ff;outline:2px solid #4da3ff}
+#result{margin-top:16px;overflow-wrap:anywhere}#liteShipTime{margin-top:12px}.nav{font-size:clamp(11px,3vw,13px)}

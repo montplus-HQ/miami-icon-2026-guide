@@ -37,10 +37,10 @@
   "id": "./",
   "shortcuts": [
     {
-      "name": "Dziś",
-      "short_name": "Dziś",
+      "name": "Dzień",
+      "short_name": "Dzień",
       "description": "Otwórz bieżący dzień podróży",
-      "url": "./index.html?view=today",
+      "url": "./index.html",
       "icons": [
         {
           "src": "icon-192.png",

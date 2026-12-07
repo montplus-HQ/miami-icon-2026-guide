@@ -1,8 +1,8 @@
 import { trip, decisionAlerts, routeProfiles, hotels, guideExtras, localEvents } from './trip-data.js';
 
-import { setupExecution, makeStorage } from './execution.js?v=094-r12';
-const APP_VERSION='0.9.4';
-const APP_BUILD=12;
+import { setupExecution, makeStorage } from './execution.js?v=095-r1';
+const APP_VERSION='0.9.5';
+const APP_BUILD=1;
 let execution=null;
 const alertStorage=makeStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)});
 const $=s=>document.querySelector(s);
@@ -22,44 +22,31 @@ function stateHref(idx,view='today'){
   if(trip[idx]) u.searchParams.set('day',trip[idx].date);
   return u.pathname+u.search;
 }
-function dayIndexByPhoneDate(){
-  const local=new Date();
-  const key=`${local.getFullYear()}-${String(local.getMonth()+1).padStart(2,'0')}-${String(local.getDate()).padStart(2,'0')}`;
-  return trip.findIndex(x=>x.date===key);
+function currentDate(){
+ const ship=execution?.getShipClock();if(ship&&ship.date>='2026-12-12'&&ship.date<='2026-12-19')return {date:ship.date,ship:true};
+ const d=new Date();return {date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ship:false};
 }
-function readUrlState(url=new URL(location.href)){
-  let idx=trip.findIndex(x=>x.date===url.searchParams.get('day'));
-  if(idx<0){const phoneIdx=dayIndexByPhoneDate();idx=phoneIdx>=0?phoneIdx:0;}
-  const allowed=new Set(['today','day','live','planb','more']);
-  const raw=url.searchParams.get('view');
-  return {idx,view:allowed.has(raw)?raw:'today'};
-}
-function prefersReducedMotion(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
-function withViewTransition(update){
-  if(document.startViewTransition&&!prefersReducedMotion()) return document.startViewTransition(update);
-  update(); return null;
+function currentIndex(){const date=currentDate().date,i=trip.findIndex(d=>d.date===date);return i>=0?i:date<trip[0].date?0:trip.length-1;}
+function readUrlState(url=new URL(location.href),initial=false){
+ if(initial&&history.state&&(history.state.liteSession||history.state.day&&history.state.view))return {idx:currentIndex(),view:'today'};
+ const i=trip.findIndex(d=>d.date===url.searchParams.get('day')),raw=url.searchParams.get('view');
+ return {idx:i>=0?i:currentIndex(),view:['transport','planb','live','more'].includes(raw)?raw:'today'};
 }
 function navigateApp(idx,view,{replace=false}={}){
-  const url=new URL(stateHref(idx,view),location.origin);
-  if('navigation' in window&&window.navigation&&typeof window.navigation.navigate==='function'){
-    window.navigation.navigate(url.href,{history:replace?'replace':'push',state:{day:trip[idx]?.date,view}});
-  }else{
-    history[replace?'replaceState':'pushState']({day:trip[idx]?.date,view},'',url.href);
-    withViewTransition(()=>applyState(idx,view));
-  }
+ if(!trip[idx])return;if(view==='day')view='today';if(selectedIndex===idx&&selectedView===view)return;
+ history[replace?'replaceState':'pushState']({liteSession:true,day:trip[idx].date,view},'',stateHref(idx,view));applyState(idx,view);
 }
-function setupNavigation(){
-  if('navigation' in window&&window.navigation&&window.navigation.addEventListener){
-    window.navigation.addEventListener('navigate',event=>{
-      const dest=new URL(event.destination.url);
-      const sameDocument=dest.origin===location.origin&&dest.pathname===location.pathname;
-      if(!sameDocument||!event.canIntercept) return;
-      event.intercept({handler:async()=>{const s=readUrlState(dest);withViewTransition(()=>applyState(s.idx,s.view));}});
-    });
-  }else{
-    window.addEventListener('popstate',()=>{const s=readUrlState();withViewTransition(()=>applyState(s.idx,s.view));});
-  }
+function setupNavigation(){window.addEventListener('popstate',()=>{const s=readUrlState();applyState(s.idx,s.view);});}
+function header(){
+ const d=trip[selectedIndex],now=currentDate(),same=d.date===now.date,inside=trip.some(x=>x.date===now.date);
+ const k=$('#todayKicker'),t=$('#todayTitle'),b=$('#liteToday'),n=$('#liteDateNotice');
+ const label=same?'DZISIAJ':selectedIndex!==currentIndex()?'PODGLĄD':now.date<trip[0].date?'PRZED WYJAZDEM':'PO PODRÓŻY';
+ k.textContent=label+' • '+(selectedIndex+1)+'/'+trip.length;
+ t.textContent=d.label;b.hidden=selectedIndex===currentIndex();b.textContent=inside?'Wróć do dzisiaj':now.date<trip[0].date?'Pierwszy dzień':'Ostatni dzień';
+ n.textContent=now.ship?'Data wg potwierdzonego czasu Royal':now.date>='2026-12-12'&&now.date<='2026-12-18'?'Data telefonu orientacyjna — potwierdź czas Royal w Plan B.':'Data wg telefonu';
+ $('#prevDay').disabled=selectedIndex===0;$('#nextDay').disabled=selectedIndex===trip.length-1;
 }
+function externalLinks(root=document){for(const x of root.querySelectorAll('a[href]')){try{if(new URL(x.href,location.href).origin!==location.origin){x.target='_blank';x.rel='noopener noreferrer';}}catch(e){}}}
 function copyText(text,btn){
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(()=>flashCopy(btn)).catch(()=>fallbackCopy(text,btn));
   else fallbackCopy(text,btn);
@@ -75,15 +62,15 @@ function operationalHtml(d){
   const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?privHref(d,p,'anchor'):gmaps(p.anchor,p.primary));
   const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?privHref(d,p,'return'):gmaps(p.return,p.primary==='transit'?'transit':'driving'));
   return `<details class="card"><summary>🧭 Trasa krok po kroku</summary>
-    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 Na żywo</a></div>
+    <div class="quickbar"><a class="btn primary" href="${primaryHref}">${p.privateAnchor&&!privAddr(d)?"Mapy — wpisz adres ręcznie":p.primary_label}</a><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(selectedIndex,'live')}">🔴 Na żywo</a></div>
     <div class="pillrow">${p.pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
     <div class="routebox">${p.offline.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="small">${s}</div></div>`).join('')}</div>
-    ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres noclegu w prywatnym planie Android.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</details>`;
+    ${royalDay?`<div class="copyline">Meeting point, czas statku i terminal wg Royal; mapa portu orientacyjna.</div>`:p.privateAnchor?`<div class="copyline">Adres wpisz ręcznie w Mapach lub zapisz lokalnie w „Więcej”.</div>`:`<div class="copyline"><span class="copytxt">${p.anchor}</span><button class="checkbtn mini" data-copy-address=${JSON.stringify(p.anchor)}>📋 Kopiuj adres</button></div>`}</details>`;
 }
 function liveLinks(items){
   const links={
-    'Miami transit':['🚋 Transit','https://www.google.com/maps/dir/?api=1&destination=Miami%2C%20FL&travelmode=transit'],
-    'Google Maps transit':['🚋 Transit','https://www.google.com/maps/dir/?api=1&destination=Miami%2C%20FL&travelmode=transit'],
+    'Miami transit':['🚋 Miami-Dade — komunikaty','https://www.miamidade.gov/global/transportation/home.page'],
+    'Google Maps transit':['🚋 Miami-Dade — komunikaty','https://www.miamidade.gov/global/transportation/home.page'],
     'Uber':['🚕 Uber','https://m.uber.com/ul/'],'Pogoda':['🌦 Pogoda','https://weather.com/weather/today/l/Miami+FL'],
     'Trolley':['🚎 Trolley','https://www.miami.gov/Transportation-Roadways/Trolley-Information'],
     'South Beach Trolley':['🚎 Trolley','https://www.miamibeachfl.gov/city-hall/transportation/trolley/'],
@@ -106,7 +93,7 @@ function alertHtml(d){
   ${list.map(a=>{const checked=isAlertChecked(a.id);return `<div class="alertbox ${checked?'checked':''}"><div class="alerthead"><div><span class="badge ${a.level==='red'?'red':''}">${a.level==='red'?'NIEPRZEKRACZALNE':'SPRAWDŹ NA ŻYWO'}</span><div class="alerttitle" style="margin-top:7px">${a.title}</div></div><button class="checkbtn" data-alert-id="${a.id}">${checked?'↩ Przywróć':'✓ Sprawdzone'}</button></div><div class="small" style="margin-top:8px">${a.text}<br><b>${a.action}</b></div><div class="row"><a class="btn green" href="${a.url}">🔎 ${a.source}</a></div></div>`;}).join('')}</section>`;
 }
 function renderDayGrid(){
-  $('#daygrid').innerHTML=trip.map((d,i)=>{const wd=(d.label.split('•')[1]||'').trim().slice(0,3);return `<a class="daychip ${i===selectedIndex?'active':''}" data-day-index="${i}" data-app-view="day" href="${stateHref(i,'day')}" aria-label="${d.label} — ${d.title}"${i===selectedIndex?' aria-current="date"':''}><b>${dayNum(d)}</b><span>${wd}</span></a>`;}).join('');
+  $('#daygrid').innerHTML=trip.map((d,i)=>{const wd=(d.label.split('•')[1]||'').trim().slice(0,3);return `<a class="daychip ${i===selectedIndex?'active':''}" data-day-index="${i}" data-app-view="today" href="${stateHref(i,'today')}" aria-label="${d.label} — ${d.title}"${i===selectedIndex?' aria-current="date"':''}><b>${dayNum(d)}</b><span>${wd}</span></a>`;}).join('');
   const act=$('#daygrid .active');if(act&&act.scrollIntoView)act.scrollIntoView({block:'nearest',inline:'center'});
 }
 function guideHtml(d){
@@ -130,66 +117,55 @@ function localEventsHtml(d){
   return `<details class="card"><summary>🎟 Wydarzenia lokalne: ${g.items.length?'propozycje ('+g.items.length+')':'brak na ten dzień'}</summary><p class="small">${g.note}</p>${items}<p class="small">Dane zebrane 04.12 z publicznych źródeł; przed wyjściem potwierdź godziny i bilety (linki wymagają internetu).</p></details>`;
 }
 function renderDayDetail(idx){
-  const d=trip[idx],host=$('#dayDetail'); if(!d||!host) return;
-  const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=="Icon of the Seas"?`<div class="row"><a class="btn" href="${mapsUrl(f[3],'walking')}">🚶 Maps</a></div>`:""}</div>`).join('');
-  const maps=d.maps.map(m=>`<a class="btn primary" href="${mapsUrl(m[1],m[2])}">🗺 ${m[0]}</a>`).join('');
-  host.innerHTML=`<section class="hero"><div class="kicker">${d.label} • ${d.status}</div><h1>${d.title}</h1><div class="muted">${d.theme}</div><div class="status">${d.hard}</div></section>
-  <section class="card"><div class="kicker">PLAN DNIA (stan na 04.12)</div><p class="small">${d.timeNote}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></section>
-  <section class="card"><div class="kicker">KOLEJNOŚĆ DNIA (plan, nie dane na żywo)</div><h2>${d.now}</h2><div class="small">Następnie: ${d.next}</div><div class="row">${maps}</div></section>
-  ${alertHtml(d)}
-  <section class="card live"><div class="kicker">🔴 NA ŻYWO</div><div class="netnote"></div><h2>Sprawdź tylko to, co może zmienić decyzję</h2><div class="row">${liveLinks(d.live)}</div></section>
-  <details class="card"><summary>🍽 Jedzenie A / B</summary>${foods}</details>
-  ${operationalHtml(d)}
-  ${localEventsHtml(d)}
-  ${guideHtml(d)}
-  <section class="card hard"><div class="kicker">PLAN B</div><h2>⚠️ Gdy dzień przestaje działać</h2><div class="small">${d.planb}</div><div class="row"><button class="btn yellow" data-open-planb>Otwórz Plan B dla tego dnia</button></div></section>`;
+ const d=trip[idx],host=$('#dayDetail');if(!d||!host)return;
+ const maps=d.maps.map(m=>`<a class="btn" href="${mapsUrl(m[1],m[2])}">🗺 ${m[0]}</a>`).join('');
+ host.innerHTML=`<section class="card"><h2>Transport — ${d.title}</h2><p class="small">Zapisane instrukcje działają offline. Trasy zewnętrzne i mapy mogą wymagać internetu.</p><div class="status">${d.hard}</div></section>${operationalHtml(d)}<details class="card"><summary>📍 Mapy i miejsca dnia</summary><div class="row">${maps}${d.live.includes('Uber')?'<a class="btn" href="https://m.uber.com/ul/">Uber (online)</a>':''}</div></details>`;
+ const route=host.querySelector('details');if(route)route.open=true;externalLinks(host);
 }
 function fillSelectors(){
   const options=trip.map((d,i)=>`<option value="${i}">${d.label} — ${d.title}</option>`).join('');
   $('#previewDay').innerHTML=options; $('#planbDay').innerHTML=options;
 }
-function checklistHtml(d){
-  const rows=(execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')).split('</li>').filter(x=>x.trim()).map(x=>x+'</li>');
-  const head=rows.slice(0,5).join(''),rest=rows.slice(5);
-  return `<ul class="core checklist">${head}</ul>${rest.length?`<details class="fold"><summary>Pokaż pozostałe punkty (${rest.length})</summary><ul class="core checklist">${rest.join('')}</ul></details>`:''}`;
-}
-function renderPhaseChips(){
-  const host=$('#phaseChips');if(!host)return;const d=trip[selectedIndex];if(!d)return;
-  const cur=execution?execution.getPhase():'unknown';
-  host.innerHTML=phaseOptions(d).filter(x=>x[0]!=='unknown').map(([v,t])=>`<button type="button" class="chip" role="radio" aria-checked="${v===cur}" data-phase="${v}">${t}</button>`).join('');
-}
+const detailStates=new Map(),liteScroll=new Map();
+let liteRendered=-1;
+function renderPhaseChips(){}
 function renderTodayCompact(idx){
-  const d=trip[idx]; if(!d) return; const p=routeProfiles[d.date]||{};
-  const alertCount=(decisionAlerts[d.date]||[]).filter(a=>!isAlertChecked(a.id)).length;
-  const royalDay=Number(d.date.slice(-2))>=13&&Number(d.date.slice(-2))<=18;
-  const primaryHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateAnchor?privHref(d,p,'anchor'):gmaps(p.anchor||d.title,p.primary||'walking'));
-  const returnHref=royalDay?'https://www.royalcaribbean.com/booked':(p.privateReturn?privHref(d,p,'return'):gmaps(p.return||p.anchor||d.title,(p.primary==='transit'?'transit':'driving')));
-  const foods=d.food.slice(0,2).map(f=>`${f[0]} • ${f[1]}`).join(' / ');
-  const ev=(localEvents[d.date]||{items:[]}).items;
-  $('#todayTitle').textContent=d.label+' — '+d.title; {const k=$('#todayKicker');if(k)k.textContent=dayIndexByPhoneDate()===idx?'⭐ TRYB DZISIAJ':'📅 PODGLĄD DNIA (nie dziś wg telefonu)';} $('#previewDay').value=idx; $('#planbDay').value=idx;
-  $('#prevDay').disabled=idx<=0; $('#nextDay').disabled=idx>=trip.length-1;
-  $('#todayActions').innerHTML=`<div class="today-card hardline"><span class="harddot"></span><div><div class="kicker">NIEPRZEKRACZALNE</div><strong>${d.hard}</strong></div></div>
-  <div class="quickbar2"><a class="btn primary full" href="${primaryHref}">${p.privateAnchor?(privAddr(d)?"🧭 Nawiguj do noclegu":"🧭 Adres z prywatnego planu"):royalDay?"🚢 Royal / bilet":p.primary_label}</a>
-    <div class="two"><a class="btn" href="${returnHref}">${navReturnLabel(d,p)}</a><a class="btn green" data-app-view="live" href="${stateHref(idx,'live')}">🔴 Na żywo</a></div></div>`;
-  $('#todayBody').innerHTML=`  <div class="today-card"><div class="kicker">PLAN DNIA — odhaczaj w trakcie</div>${checklistHtml(d)}</div>
-  ${alertCount?`<a class="foldlink" data-app-view="day" href="${stateHref(idx,'day')}"><span>⚠️ ${alertCount} ${alertCount===1?'rzecz':'rzeczy'} do sprawdzenia</span><i>›</i></a>`:''}
-  <details class="fold"><summary>🍽 Jedzenie: ${foods||'w cenie / elastycznie'}</summary><p class="small">Pełne warianty A/B są w widoku „Dzień”.</p></details>
-  ${ev.length?`<details class="fold"><summary>🎟 Wydarzenia lokalne (${ev.length})</summary>${ev.map(e=>`<p class="small"><b>${e.t}</b><br>${e.when} • ${e.where}</p>`).join('')}<p class="small">Szczegóły, pewność i linki: widok „Dzień”. Przed wyjściem potwierdź godziny i bilety.</p></details>`:''}
-  <a class="foldlink" data-app-view="day" href="${stateHref(idx,'day')}"><span>📅 Cały dzień: trasa, jedzenie, przewodnik</span><i>›</i></a>`;
-  renderPhaseChips();
+ const d=trip[idx];if(!d)return;const host=$('#todayBody');
+ if(host.dataset.liteDate)detailStates.set(host.dataset.liteDate,new Map([...host.querySelectorAll('details')].map(x=>[x.querySelector('summary')?.textContent,x.open])));
+ host.dataset.liteDate=d.date;$('#liteDayTitle').textContent=d.title;$('#previewDay').value=idx;$('#planbDay').value=idx;
+ const alerts=(decisionAlerts[d.date]||[]),important=alerts.filter(x=>x.level==='red'||/G20/.test(x.title));
+ $('#todayActions').innerHTML=`<div class="today-card hardline"><div><div class="kicker">NIEPRZEKRACZALNE</div><strong>${d.hard}</strong>${important.map(x=>'<p class="small"><b>'+x.title+'</b> — '+x.action+'</p>').join('')}</div></div>`;
+ const foods=d.food.map(f=>`<div class="choice"><b>${f[0]} • ${f[1]}</b><div class="small">${f[2]}</div>${f[3]&&f[3]!=='Icon of the Seas'?`<a class="btn" href="${mapsUrl(f[3],'walking')}">Mapa (może wymagać internetu)</a>`:''}</div>`).join('');
+ const guide=guideExtras[d.date]?guideHtml(d).replace(/^[\s\S]*?(?=<details class="card">)/,''):'<details class="card"><summary>📖 Przewodnik dnia</summary><p class="small">Brak dodatkowych zapisanych informacji.</p></details>';
+ const ev=localEventsHtml(d)||'<details class="card"><summary>🎟 Wydarzenia lokalne</summary><p class="small">Brak zapisanych propozycji.</p></details>';
+ host.innerHTML=`<details class="card" open><summary>📋 Harmonogram dnia</summary><p class="small">${d.timeNote}</p><p class="small">${d.now} — ${d.next}</p><ul class="core">${execution?execution.progressHTML(d):d.core.map(x=>'<li>'+x+'</li>').join('')}</ul></details><details class="card"><summary>🍽 Punkty kulinarne</summary>${foods}</details>${ev}${guide}${alerts.length?`<details class="card"><summary>⚠️ Ważne informacje i źródła</summary>${alertHtml(d)}</details>`:''}`;
+ for(const el of host.querySelectorAll('details')){const old=detailStates.get(d.date),name=el.querySelector('summary')?.textContent;if(old?.has(name))el.open=old.get(name);}
+ const live=d.live.filter(x=>!['Pogoda','Warunki morza','Uber','Taxi / Google Maps'].includes(x));
+ const liveHost=$('#liteLiveDay');liveHost.innerHTML=`<div class="kicker">${d.label}</div><h2>Live — ${d.title}</h2><div class="netnote"></div><p class="small">Sprawdź aktualne komunikaty u źródła. Aplikacja nie monitoruje ich automatycznie. Royal może działać w sieci statku bez internetu publicznego.</p><div class="row">${liveLinks(live)}</div><div class="row">${alerts.map(x=>`<a class="btn" href="${x.url}">${x.source}</a>`).join('')}</div>`;
+ const seen=new Set();for(const link of liveHost.querySelectorAll('a[href]')){if(seen.has(link.href))link.remove();else seen.add(link.href);}
+ $('#liteWeather').innerHTML='<p class="small">Wybrany dzień: '+d.label+'; wybierz miejsce i datę prognozy w serwisie. Brak danych nie oznacza bezpiecznych warunków.</p><a class="btn" href="https://weather.com/">Prognoza — online</a>';
+ $('#liteHotels').innerHTML=Object.values(hotels).map(h=>`<p><b>${h.name}</b><br>${h.stay} • ${h.address}<br>${h.breakfast}<br>${h.transit}<br>${h.strategy}</p>`).join('');
+ externalLinks();
 }
-function syncNav(){document.querySelectorAll('.nav[data-app-view]').forEach(el=>{const on=el.dataset.appView===(selectedView==='planb'?'today':selectedView);el.classList.toggle('active',on);if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});}
+function syncNav(){for(const el of document.querySelectorAll('.nav[data-app-view]')){const on=el.dataset.appView===selectedView;el.classList.toggle('active',on);if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}}
 function applyState(idx,view,{scroll=true}={}){
-  selectedIndex=idx; selectedView=view; document.body.dataset.view=view==='planb'?'today':view;
-  renderTodayCompact(idx); renderDayGrid(); renderDayDetail(idx); execution?.setDay(); renderPhaseChips(); syncNav();
-  if(view==='planb') openPlanBSheet(idx,false); else closePlanBSheet(false);
-  if(scroll&&view!=='planb') window.scrollTo(0,0);
+ if(!trip[idx])return;liteScroll.set(selectedIndex+':'+selectedView,window.scrollY||0);
+ selectedIndex=idx;selectedView=view;document.body.dataset.view=view;
+ if(liteRendered!==idx){renderTodayCompact(idx);renderDayGrid();renderDayDetail(idx);execution?.setDay();liteRendered=idx;planBContextDate='';$('#energy').value='low';$('#timeleft').value='30';}
+ header();syncNav();
+ if(view==='planb'){updatePlanBContext(idx);const ph=execution?.getPhase();if(phaseOptions(trip[idx]).some(x=>x[0]===ph))$('#planbPhase').value=ph;renderPlanBControls();replan();}
+ if(scroll)window.scrollTo(0,liteScroll.get(idx+':'+view)||0);
+}
+function setupSwipe(){
+ let start=null;
+ const host=$('#todayCard');host.addEventListener('pointerdown',ev=>{start=null;if(ev.pointerType!=='touch'||!ev.isPrimary||ev.clientX<24||ev.clientX>window.innerWidth-24||ev.target.closest('button,a,input,select,summary,label'))return;start={id:ev.pointerId,x:ev.clientX,y:ev.clientY};});
+ host.addEventListener('pointercancel',()=>{start=null;});host.addEventListener('pointerup',ev=>{if(!start||start.id!==ev.pointerId)return;const dx=ev.clientX-start.x,dy=ev.clientY-start.y;start=null;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.6)navigateApp(selectedIndex+(dx<0?1:-1),'today',{replace:true});});
 }
 function dayNum(d){return Number(d.date.slice(-2));}
 function privAddr(d){return (execution?execution.getAddress(dayNum(d)>=19?'address_dt':'address'):'').trim();}
 function privHref(d,p,which){const a=privAddr(d);return a?gmaps(a,which==='return'?(p.primary==='transit'?'transit':'driving'):(p.primary||'transit')):'https://www.google.com/maps';}
-function navReturnLabel(d,p){const n=dayNum(d);return p.privateReturn?(privAddr(d)?"↩ Nawiguj do noclegu":"↩ Adres z prywatnego planu"):n===20?"✈ MIA — terminal odlotów":n===12?"⚓ PortMiami — potwierdź terminal":n>=13&&n<=18?"🚢 Royal — czas / all-aboard":"↩ Powrót / baza";}
-function phaseOptions(d){const n=dayNum(d),u=[["unknown","Nie ustalono / wybierz etap"]];if(n===9)return [...u,["before","Przed przylotem / w podróży"],["airport","Na lotnisku w Miami"],["lodging","Już w noclegu"]];if(n===12)return [...u,["city","Przed transferem / w drodze"],["terminal","W terminalu, przed wejściem"],["onboard","Już na statku"]];if(n>=14&&n<=16)return [...u,["before","Przed zbiórką Royal SHOREX"],["during","W trakcie wycieczki Royal"],["after","Po wycieczce, poza statkiem"],["onboard","Już na statku"]];if(n===18)return [...u,["before","Na statku przed wyspą"],["ashore","Na CocoCay"],["onboard","Już po powrocie na statek"]];if(n===19)return [...u,["onboard","Jeszcze na statku / w terminalu"],["bags","Bagaże jeszcze z nami"],["stored","Bagaże zabezpieczone w hotelu"]];if(n===20)return [...u,["city","Jeszcze w mieście / w drodze"],["airport","Już w terminalu odlotów"]];return [["normal","Zwiedzanie / dzień na statku"]];}
+function navReturnLabel(d,p){const n=dayNum(d);return p.privateReturn?(privAddr(d)?"↩ Nawiguj do noclegu":"↩ Mapy — wpisz adres noclegu"):n===20?"✈ MIA — terminal odlotów":n===12?"⚓ PortMiami — potwierdź terminal":n>=13&&n<=18?"🚢 Royal — czas / all-aboard":"↩ Powrót / baza";}
+function phaseOptions(d){const n=dayNum(d),u=[["unknown","Nie ustalono / wybierz etap"]];if(n===9)return [...u,["before","Przed przylotem / w podróży"],["airport","Na lotnisku w Miami"],["lodging","Już w noclegu"]];if(n===12)return [...u,["city","Przed transferem / w drodze"],["terminal","W terminalu, przed wejściem"],["onboard","Już na statku"]];if(n>=14&&n<=16)return [...u,["before","Przed zbiórką Royal SHOREX"],["during","W trakcie wycieczki Royal"],["after","Po wycieczce, poza statkiem"],["onboard","Już na statku"]];if(n===18)return [...u,["before","Na statku przed wyspą"],["ashore","Na CocoCay"],["onboard","Już po powrocie na statek"]];if(n===19)return [...u,["onboard","Jeszcze na statku / w terminalu"],["bags","Bagaże jeszcze z nami"],["stored","Bagaże zabezpieczone w hotelu"]];if(n===20)return [...u,["city","Jeszcze w mieście / w drodze"],["airport","Już w terminalu odlotów"]];return [["normal",n===13||n===17?"Dzień na statku":"Zwiedzanie"]];}
 function buildReplan(d,p,e,t,phase="unknown"){
  const n=dayNum(d),short=e!=="good"||!Number.isFinite(t)||t<=60,royal="https://www.royalcaribbean.com/booked",maps="https://www.google.com/maps";
  const result=(title,decision,keep,drop,href,label)=>({title,decision,keep,drop,dayRule:d.planb,href,label});
@@ -233,8 +209,12 @@ function buildReplan(d,p,e,t,phase="unknown"){
  return M(short?"Pomiń Vizcaya":"Little Havana + warunkowa Vizcaya",short?"Wybierz najbliższy bezpieczny klaster i wróć do Wynwood; nie rozpoczynaj Vizcaya.":"Vizcaya tylko jeśli dojazd do 13:45, energia i LIVE pozwalają. Inaczej Wynwood.","Powrót 15:15–17:00, pakowanie 17:00–18:00 i przygotowanie transferu 12.12.",drop);
 }
 function replan(){
- const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},phase=$('#planbPhase').value,requestedTime=Number($('#timeleft').value),available=execution?execution.planBTime(d,phase,requestedTime):requestedTime,r=buildReplan(d,p,$('#energy').value,available,phase),notice=execution?.planBNotice(d,phase)||'';
- $('#result').innerHTML='<div class="result"><div class="kicker">PLAN B • '+d.label+'</div><h3>'+r.title+'</h3><div class="planbline planbdecision"><b>Decyzja teraz:</b> '+r.decision+(notice?'<p class="exec-warning">'+notice+'</p>':'')+'</div><div class="planbline"><b>Nieprzekraczalne:</b> '+d.hard+'</div><details class="fold"><summary>Zostaje / odpuszczamy / reguła dnia</summary><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div></details><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a><a class="btn green" data-app-view="day" href="'+stateHref(idx,'day')+'">Pełny harmonogram</a></div></div>';
+ const idx=Number($('#planbDay').value),d=trip[idx];if(!d)return;const p=routeProfiles[d.date]||{},phase=$('#planbPhase').value,requestedTime=Number($('#timeleft').value),available=execution?execution.planBTime(d,phase,requestedTime):requestedTime,energy=$('#energy').value,r=buildReplan(d,p,energy,available,phase),notice=execution?.planBNotice(d,phase)||'';
+ const same=JSON.stringify(buildReplan(d,p,'low',30,phase))===JSON.stringify(buildReplan(d,p,'good',120,phase));
+ const basis=phaseOptions(d).find(x=>x[0]===phase)?.[1]||'Nieustalony';
+ const assumption=same?'Na tym etapie decydują etap i terminy; dodatkowy wybór nie zmienia rekomendacji.':(requestedTime>60?'Wybrano: mamy czas i siły (2 h+)':'Wybrano: mało czasu lub sił')+(available<requestedTime?' • zastosowano krótszy wariant z powodu terminu.':'');
+ const html='<div class="result"><div class="kicker">PLAN B • '+d.label+' • wynik aktualny</div><p class="small">Etap: '+basis+'<br>'+assumption+'</p><h3>'+r.title+'</h3><div class="planbline planbdecision"><b>Decyzja teraz:</b> '+r.decision+(notice?'<p class="exec-warning">'+notice+'</p>':'')+'</div><div class="planbline"><b>Nieprzekraczalne:</b> '+d.hard+'</div><details class="fold"><summary>Zostaje / odpuszczamy / reguła dnia</summary><div class="planbline"><b>Zostaje:</b> '+r.keep+'</div><div class="planbline"><b>Odpuszczamy:</b> '+r.drop+'</div><div class="planbline"><b>Reguła dnia:</b> '+r.dayRule+'</div></details><div class="planbactions"><a class="btn" href="'+r.href+'">'+r.label+'</a></div></div>';
+ const host=$('#result');if(!host.firstElementChild||host.dataset.result!==html){host.innerHTML=html;host.dataset.result=html;externalLinks(host);}
 }
 let planBContextDate="";
 function updatePlanBContext(idx){const d=trip[idx];$('#planbContext').innerHTML=d?'<b>'+d.label+' — '+d.title+'</b><br><span class="small">'+d.hard+'</span>':'Wybierz dzień.';if(!d)return;const sel=$('#planbPhase'),options=phaseOptions(d),prior=sel.value;sel.innerHTML=options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');sel.value=planBContextDate===d.date&&options.some(x=>x[0]===prior)?prior:options[0][0];if(planBContextDate!==d.date)$('#result').innerHTML="";planBContextDate=d.date;renderPlanBControls();}
@@ -245,22 +225,16 @@ function segFor(containerId,selectId,items){
   if(had){const b=[...host.querySelectorAll('[data-seg-value]')].find(x=>x.dataset.segValue===fv);if(b)b.focus({preventScroll:true});}
 }
 function renderPlanBControls(){
-  const d=trip[Number($('#planbDay').value)];
-  if(d) segFor('#planbPhaseChips','#planbPhase',phaseOptions(d).map(x=>[x[0],x[1]]));
-  segFor('#energySeg','#energy',[['good','🙂 Dobrze'],['mid','😐 Średnio'],['low','🫠 Koniec baterii']]);
-  segFor('#timeSeg','#timeleft',[['30','30 min'],['60','ok. 1 h'],['120','2 h+']]);
+ const d=trip[Number($('#planbDay').value)];if(!d)return;const phases=phaseOptions(d);
+ if(phases.length===1){$('#liteStageLabel').hidden=true;$('#planbPhaseChips').textContent=phases[0][1];$('#planbPhase').value=phases[0][0];}
+ else{$('#liteStageLabel').hidden=false;segFor('#planbPhaseChips','#planbPhase',phases);}
+ const phase=$('#planbPhase').value,p=routeProfiles[d.date]||{},same=JSON.stringify(buildReplan(d,p,'low',30,phase))===JSON.stringify(buildReplan(d,p,'good',120,phase));
+ $('#liteChoiceGroup').hidden=same;const long=$('#energy').value==='good'&&Number($('#timeleft').value)>60;
+ const choice=$('#liteChoices');if(!choice.children.length)choice.innerHTML=[['short','Mało czasu lub sił'],['long','Mamy czas i siły (2 h+)']].map(([v,t])=>`<button type="button" class="chip" data-lite-choice="${v}">${t}</button>`).join('');
+ for(const b of choice.querySelectorAll('[data-lite-choice]'))b.setAttribute('aria-pressed',String(b.dataset.liteChoice==='long'?long:!long));
+ const n=dayNum(d);$('#liteShipTime').hidden=!(n>=13&&n<=18||n===12&&phase==='onboard');
 }
-function openPlanBSheet(idx=selectedIndex,navigate=true){
-  const dlg=$('#planbDialog'); if(!dlg.open){planBContextDate='';$('#result').innerHTML='';}
-  $('#planbDay').value=idx; updatePlanBContext(idx);
-  if(!dlg.open&&execution){const ph=execution.getPhase();if(phaseOptions(trip[idx]).some(x=>x[0]===ph)){$('#planbPhase').value=ph;renderPlanBControls();}}
-  replan();
-  if(!dlg.open){if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');}
-  if(navigate&&selectedView!=='planb') navigateApp(idx,'planb');
-}
-function closePlanBSheet(navigate=true){
-  const dlg=$('#planbDialog'); if(dlg&&dlg.open){suppressDialogNavigation=!navigate;if(typeof dlg.close==='function') dlg.close(); else dlg.removeAttribute('open');}
-}
+function openPlanBSheet(idx=selectedIndex,navigate=true){if(navigate)navigateApp(idx,'planb');}
 async function requestWakeLock(){
   if(!('wakeLock' in navigator)||document.visibilityState!=='visible') return;
   try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;updateWakeButton();});}
@@ -310,7 +284,7 @@ async function setupServiceWorker(){
 }
 function setupEvents(){
   document.addEventListener('click',e=>{
-    const appLink=e.target.closest('[data-app-view]');if(appLink){e.preventDefault();const idx=Number(appLink.dataset.dayIndex??selectedIndex);navigateApp(Number.isNaN(idx)?selectedIndex:idx,appLink.dataset.appView||'today',{replace:appLink.classList.contains('nav')||appLink.classList.contains('daychip')});return;}
+    const appLink=e.target.closest('[data-app-view]');if(appLink){e.preventDefault();const idx=Number(appLink.dataset.dayIndex??selectedIndex);navigateApp(Number.isNaN(idx)?selectedIndex:idx,appLink.dataset.appView||'today',{replace:appLink.classList.contains('daychip')});return;}
     const alertBtn=e.target.closest('[data-alert-id]');if(alertBtn){toggleAlert(alertBtn.dataset.alertId);return;}
     const copyBtn=e.target.closest('[data-copy-address]');if(copyBtn){copyText(copyBtn.dataset.copyAddress,copyBtn);return;}
     if(e.target.closest('[data-open-planb]')){openPlanBSheet(selectedIndex,true);return;}
@@ -323,11 +297,13 @@ function setupEvents(){
   document.addEventListener('change',e=>{const el=e.target.closest?.('[data-progress-index]');if(!el)return;document.querySelectorAll('[data-progress-index="'+el.dataset.progressIndex+'"][data-progress-day="'+el.dataset.progressDay+'"]').forEach(o=>{if(o!==el)o.checked=el.checked;});});
   $('#planbDay').addEventListener('change',e=>{const idx=Number(e.target.value);updatePlanBContext(idx);if(selectedView==='planb')navigateApp(idx,'planb',{replace:true});renderPlanBControls();replan();});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-seg-select]');if(!b)return;const sel=$(b.dataset.segSelect);sel.value=b.dataset.segValue;sel.dispatchEvent(new Event('change',{bubbles:true}));});
-  $('#planbPhase').addEventListener('change',()=>{renderPlanBControls();replan();});
-  $('#energy').addEventListener('change',()=>{renderPlanBControls();replan();});
-  $('#timeleft').addEventListener('change',()=>{renderPlanBControls();replan();});
-  $('#replanBtn').addEventListener('click',replan);$('#planbNav').addEventListener('click',()=>openPlanBSheet(selectedIndex,true));$('#closePlanB').addEventListener('click',()=>closePlanBSheet(true));
-  $('#planbDialog').addEventListener('close',()=>{if(suppressDialogNavigation){suppressDialogNavigation=false;return;}if(selectedView==='planb')navigateApp(selectedIndex,'today',{replace:true});});
+  $('#planbPhase').addEventListener('change',()=>{const p=$('#planbPhase').value;$('#execPhase').value=p;$('#execPhase').dispatchEvent(new Event('change',{bubbles:true}));renderPlanBControls();replan();});
+  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-lite-choice]');if(!b)return;const long=b.dataset.liteChoice==='long';$('#energy').value=long?'good':'low';$('#timeleft').value=long?'120':'30';renderPlanBControls();replan();});
+  $('#liteHome').addEventListener('click',()=>navigateApp(selectedIndex,'today'));
+  $('#liteToday').addEventListener('click',()=>navigateApp(currentIndex(),'today',{replace:true}));
+  $('#shipConfirm').addEventListener('click',()=>queueMicrotask(()=>{header();replan();}));
+  $('#allAboard').addEventListener('change',()=>queueMicrotask(replan));
+  window.addEventListener('pageshow',header);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){header();if(selectedView==='planb')replan();}});setInterval(()=>{if(document.visibilityState==='visible'){header();if(selectedView==='planb')replan();}},15000);
   $('#applyUpdateBtn').addEventListener('click',applyUpdate);$('#dismissUpdateBtn').addEventListener('click',()=>$('#updateBanner').classList.remove('show'));
   window.addEventListener('online',probeNetwork);window.addEventListener('offline',()=>{netOk=false;updateNetworkBadge();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')probeNetwork();});clearInterval(netTimer);netTimer=setInterval(probeNetwork,60000);
 }
@@ -349,10 +325,10 @@ function setupTheme(){
 }
 function refreshAddressLinks(){renderTodayCompact(selectedIndex);renderDayDetail(selectedIndex);}
 function init(){window.addEventListener('miami:address',refreshAddressLinks);
-  setupTheme();fillSelectors();setupNavigation();setupEvents();setupWakeLock();setupInstall();updateNetworkBadge();
+  setupTheme();fillSelectors();setupNavigation();setupEvents();setupSwipe();setupWakeLock();setupInstall();updateNetworkBadge();
   execution=setupExecution({trip,getDay:()=>trip[selectedIndex],phaseOptions,openPlanB:phase=>{openPlanBSheet(selectedIndex,true);if(phaseOptions(trip[selectedIndex]).some(x=>x[0]===phase))$('#planbPhase').value=phase;renderPlanBControls();replan();}});
-  const state=readUrlState(),normalized=stateHref(state.idx,state.view);
-  if(location.pathname+location.search!==normalized)history.replaceState({day:trip[state.idx].date,view:state.view},'',normalized);
+  const state=readUrlState(new URL(location.href),true),normalized=stateHref(state.idx,state.view);
+  history.replaceState({liteSession:true,day:trip[state.idx].date,view:state.view},'',normalized);
   applyState(state.idx,state.view,{scroll:false});setupServiceWorker();probeNetwork();
 }
 init();
